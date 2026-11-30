@@ -49,6 +49,7 @@ Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is
 13. Read workflows and charts from a current `main` checkout, as a sibling of the service repo. Clone when the directory is missing; otherwise `git checkout main` and `git pull` before use. Stop if that checkout would discard uncommitted work.
     - **`ci-workflows`** — `https://github.com/Deepidoo-s-new-age/ci-workflows.git`, before reading `README.md`, `examples/`, or a reusable workflow.
     - **`helm-charts`** — `https://github.com/Deepidoo-s-new-age/helm-charts.git`, before creating or editing a chart, values file, helmfile release, or Argo app.
+14. Do not set `sonar: true` unless `sonar-project.properties` is at the repository root in that same commit. Copying the flag from another service does not create the file. The scan runs `test -f sonar-project.properties` at the root and fails the job when the file is absent. Write the file in that commit, or leave `sonar` unset.
 
 ## Existing repository
 
@@ -62,6 +63,7 @@ Do this before phase 1 when the repo already has code and is not on this plan:
 6. Wire runtime env the charts need: in-cluster URLs for auth-service and platform-api, JWT via `deepidoo-contracts`, the module Postgres schema, the Redis DB index, and `DEEPILOT_*`. `GET /health` must answer without a database. An empty digest must skip the release (same pattern as the frontend chart) so the first Argo sync is not a crash.
 7. Copy migrate and seed blocks only when the image contains those commands.
 8. A new preview needs the repo in `PREVIEW_REPOS`, the sweeper ConfigMap (re-embed `tools/preview_sweeper.py`), an ApplicationSet, and a quota check. Foundations at companion digests; this service at `head_sha`.
+9. If the old caller has a sonar job, run `test -f sonar-project.properties` at the repository root before keeping `sonar: true`. Create that file in the same commit when it is missing. Do not enable the flag alone.
 
 ## Workflow
 
@@ -209,7 +211,7 @@ Images push only on a push to `main`. A pull request builds them and does not pu
 
 ### SonarQube
 
-Set `sonar: true` on the `service.yml` caller. Do not copy a `sonar` job. `service.yml` downloads the `coverage` artifact from the test job and passes `vars.SONAR_HOST_URL` and `secrets.SONAR_TOKEN`. A red quality gate does not fail the job and does not block merge.
+Set `sonar: true` only in the same commit that adds `sonar-project.properties` at the repository root. Run `test -f sonar-project.properties` before enabling the flag. A caller copied from `auth-service` or `platform-api` does not mean this repository has the file (`messaging` failed on `main` for that reason). Do not copy a `sonar` job. `service.yml` downloads the `coverage` artifact from the test job and passes `vars.SONAR_HOST_URL` and `secrets.SONAR_TOKEN`. A red quality gate does not fail the job and does not block merge.
 
 `working_directory` is the directory whose pytest `coverage.xml` is imported, unless `sonar_working_directory` is set. Use `backend` when the API lives under `backend/` (auth-service). Use `.` when the API is the repository root (platform-api).
 
@@ -219,7 +221,7 @@ Commit `sonar-project.properties` at the **repository root**. The job looks for 
 |---|---|
 | `sonar.projectKey` | One token, no spaces. The repository name (`auth-service`, `platform-api`). This is the `main` project. |
 | `sonar.projectName` | Same display name as the key. |
-| `sonar.sources` | Paths from the repository root. auth-service: `backend/app,frontend/src`. platform-api: `app`. |
+| `sonar.sources` | Paths from the repository root. auth-service: `backend/app,frontend/src`. A `frontend-web` UI: `backend/app,frontend-web/src` (`messaging`). platform-api: `app`. |
 | `sonar.tests` | Test directory. auth-service: `backend/tests`. platform-api: `tests`. |
 | `sonar.python.coverage.reportPaths` | `coverage.xml` when `working_directory` is `.`. `backend/coverage.xml` when it is `backend`. The workflow prefixes class filenames in that report so they match `sonar.sources`. |
 | `sonar.python.version` | `3.12` |
