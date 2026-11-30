@@ -159,7 +159,7 @@ Clone `ci-workflows` when it is not next to the service repo. When the clone exi
 | preview | `preview.yml` | `ci-v1.0.25` |
 | library test | `python-package.yml` | `ci-v1.0.14` |
 | library release | `python-release.yml` | `ci-v1.0.14` |
-| npm release | `js-package.yml` | `ci-v1.0.14` |
+| npm release | `js-package.yml` | `ci-v1.0.25` |
 
 `service.yml` calls the test, architecture, security, SonarQube, image, and promote workflows from that same commit. Do not pin those workflows again in the service repo.
 
