@@ -43,7 +43,7 @@ Workflows agents (Cursor). Détail : [`.cursor/skills/README.md`](.cursor/skills
 |---|---|---|
 | [setup-local](.cursor/skills/setup-local/SKILL.md) | `/setup-local` | Bootstrap workspace local (clone, hosts, Compose, ACL) |
 | [add-compose-service](.cursor/skills/add-compose-service/SKILL.md) | `/add-compose-service` | Ajouter un service au stack `local/` |
-| [new-module](.cursor/skills/new-module/SKILL.md) | `/new-module` | Nouveau **module métier New Age** → `docs/module.yaml` + README + boundary |
+| [new-module](.cursor/skills/new-module/SKILL.md) | `/new-module` | Nouveau **module métier New Age** → contrat, squelette et callers CI/CD |
 | [new-project](.cursor/skills/new-project/SKILL.md) | `/new-project` | Projet **autonome** hors New Age (redirige vers `new-module` si New Age) |
 | [update-module-contract](.cursor/skills/update-module-contract/SKILL.md) | `/update-module-contract` | MAJ `docs/module.yaml` après changement de surface |
 | [review-module](.cursor/skills/review-module/SKILL.md) | `/review-module` | Review drift contrat ↔ code |

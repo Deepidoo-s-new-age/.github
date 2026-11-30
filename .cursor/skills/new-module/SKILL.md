@@ -4,8 +4,9 @@ description: >-
   Product-first discovery and technical-design workflow for a New Age business
   module. Understands the requested capability, inspects the New Age foundations,
   proposes architecture and generates a minimal repository skeleton, README,
-  docs/module.yaml and docs/technical-design.md. Use when creating a New Age
-  module or invoking /new-module. Not for generic greenfield.
+  docs/module.yaml, docs/technical-design.md, and the module CI/CD callers.
+  Use when creating a New Age module or invoking /new-module. Not for generic
+  greenfield.
 disable-model-invocation: true
 ---
 
@@ -38,6 +39,9 @@ basculer sur **`new-project`**.
   `docs/technical-design.md`.
 - `docs/module.yaml` reste le contrat machine synthétique et doit suivre
   `contracts/docs/module-contract.TEMPLATE.yaml`.
+- Le CI/CD du module fait partie de la génération. Suivre **`wire-module-cicd`**
+  dans la même passe. Ne pas s'arrêter au contrat pour proposer cette skill
+  ensuite.
 
 ## Livrables après validation
 
@@ -48,10 +52,15 @@ basculer sur **`new-project`**.
 | `docs/module.yaml` | Contrat machine rempli depuis le template de `contracts` |
 | `docs/technical-design.md` | Analyse technique et plan d'implémentation |
 | `.cursor/rules/module-boundary.mdc` | Frontières persistantes du module |
+| `.github/workflows/ci.yml` | Un job `ci` vers `service.yml` |
+| `.github/workflows/preview.yml` | Un job `preview` vers `preview.yml` |
+| `sonar-project.properties` | Projet SonarQube à la racine, avec `sonar: true` |
+| Baseline CI | Projet uv, `deepilot`, `GET /health`, Dockerfiles. Pas de routes métier |
 
 Ne pas générer de logique métier, de déploiement Helm, de migration réelle, de
 scopes dans `auth-service` ou d'intégration dans un autre dépôt sans demande
-explicite.
+explicite. Les callers CI/CD et la baseline qu'ils exigent font partie de cette
+skill.
 
 ## Workflow
 
@@ -62,7 +71,7 @@ explicite.
 - [ ] Phase 3 — Inspection obligatoire de l'écosystème
 - [ ] Phase 4 — Conception technique par la skill
 - [ ] Phase 5 — Synthèse + validation explicite
-- [ ] Phase 6 — Génération du dépôt minimal et des documents
+- [ ] Phase 6 — Génération du dépôt, des documents et du CI/CD
 - [ ] Phase 7 — Contrôles
 ```
 
@@ -200,6 +209,12 @@ skill décide et explique :
    - évolutions requises dans un dépôt fondation, avec blast radius explicite ;
    - risques, hypothèses et questions restantes ;
    - stratégie de tests et critères d'acceptation.
+6. **CI/CD**
+   - profil `wire-module-cicd` : API seule, ou API plus `frontend-web/` ;
+   - noms d'images GHCR `<module-id>-backend` et, si un frontend est retenu,
+     `<module-id>-frontend` (tirets, pas d'underscores) ;
+   - `promote_service_id` aligné sur le nom d'image backend, sauf raison écrite
+     dans `technical-design.md`.
 
 Ne demander une décision technique à l'utilisateur que si plusieurs options ont
 un impact produit réel ou si une hypothèse ne peut pas être vérifiée dans les
@@ -228,12 +243,21 @@ dépôts. Sinon, recommander et justifier.
 - identité / autorisation : …
 - évolutions externes requises : …
 
+### CI/CD
+- profil : API seule, ou API + `frontend-web/`
+- images : `<module-id>-backend` / `<module-id>-frontend` si retenu
+- `promote_service_id` : …
+- `sonar: true` avec `sonar-project.properties` à la racine
+
 ### Génération proposée
 - arborescence minimale : …
 - README.md
 - docs/module.yaml
 - docs/technical-design.md
 - .cursor/rules/module-boundary.mdc
+- `.github/workflows/ci.yml` et `preview.yml`
+- baseline CI (uv, deepilot, `/health`, Dockerfiles)
+- `sonar-project.properties`
 
 ### Hypothèses / risques
 - …
@@ -241,8 +265,8 @@ dépôts. Sinon, recommander et justifier.
 
 Demander explicitement :
 
-_« Valides-tu ce récap et cette architecture ? Je génère le squelette minimal et
-les documents. »_
+_« Valides-tu ce récap et cette architecture ? Je génère le squelette, les
+documents et le CI/CD du module. »_
 
 ---
 
@@ -258,6 +282,9 @@ Par défaut :
 ```text
 {module-repo}/
 ├── .cursor/rules/module-boundary.mdc
+├── .github/workflows/
+│   ├── ci.yml
+│   └── preview.yml
 ├── docs/
 │   ├── module.yaml
 │   └── technical-design.md
@@ -267,16 +294,18 @@ Par défaut :
 │   │   ├── clients/
 │   │   ├── repositories/
 │   │   └── services/
+│   ├── Dockerfile
 │   └── tests/
+├── sonar-project.properties
 └── README.md
 ```
 
 Ajouter `frontend-web/` uniquement si la recommandation validée retient un
 frontend propre au module. Adapter l'arborescence au besoin réel.
 
-Les fichiers doivent rendre la structure versionnable et explicite, mais ne
-doivent contenir aucune logique métier fictive. Ne pas produire un scaffold
-exécutable FastAPI/Vue à cette étape.
+Pas de routes métier ni d'écrans produit. La baseline exigée par le pipeline
+(projet uv, `GET /health`, Dockerfiles, callers) est générée ici. Les écrans
+Vue restent hors de cette étape.
 
 ### 6.2 `docs/module.yaml`
 
@@ -326,6 +355,30 @@ La propriété des données est décidée ici par analyse :
   données référencées, dépendances autorisées, interdits, scopes et rôle du
   frontend.
 
+### 6.5 CI/CD
+
+Dans la même génération, exécuter **`wire-module-cicd`** phases 0 à 6, plus le
+caller preview dans le dépôt du module. Ne pas renvoyer l'utilisateur vers
+`/wire-module-cicd` pour un dépôt qui vient d'être créé. Ne pas recopier les
+corps de workflows : les pins, les secrets et les règles de cette skill font
+foi, y compris le tag courant de `service.yml` et `preview.yml`.
+
+Avant d'écrire les workflows, demander la confirmation que les secrets dépôt
+`SCHEMAS_READ_TOKEN` et `HELM_CHARTS_TOKEN` existent. Ne pas créer les tokens et
+ne pas en accepter la valeur.
+
+Le caller CI a un seul job, `ci`. Il passe `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`
+et `HELM_CHARTS_TOKEN` par leur nom. `secrets: inherit` est interdit : Semgrep
+bloque le job security. `sonar: true` et `sonar-project.properties` à la racine
+du dépôt vont dans le même commit. Sans ce fichier, le job sonar échoue sur
+`test -f sonar-project.properties`. `working_directory` vaut `backend`. Si
+`frontend-web/` est retenu, poser `frontend_app: true`,
+`frontend_working_directory: frontend-web` et `frontend_image_name`. Le caller
+preview a un seul job, `preview`, et passe `contracts_read_token`.
+
+Ne pas modifier `helm-charts` ici. Les charts, l'ApplicationSet et les values
+restent la suite optionnelle.
+
 ---
 
 ## Phase 7 — Contrôles
@@ -338,7 +391,11 @@ La propriété des données est décidée ici par analyse :
 - [ ] `module.yaml` conforme au template et honnête sur l'état courant.
 - [ ] `technical-design.md` contient propriété, réutilisation, architecture et plan.
 - [ ] Structure minimale cohérente avec la recommandation validée.
-- [ ] Aucun secret, code métier fictif, Helm ou permission externe généré.
+- [ ] `.github/workflows/ci.yml` appelle `service.yml` avec un job `ci` et les trois secrets nommés. Pas de `secrets: inherit`.
+- [ ] `sonar-project.properties` est à la racine dans le même commit que `sonar: true`.
+- [ ] `.github/workflows/preview.yml` appelle `preview.yml` avec un job `preview`.
+- [ ] La baseline CI (uv, deepilot, `/health`, Dockerfiles) est présente, sans route métier.
+- [ ] Aucun secret, chart Helm ou permission externe généré. `helm-charts` n'est pas modifié.
 
 ## Suite optionnelle
 
@@ -346,8 +403,7 @@ La propriété des données est décidée ici par analyse :
 - [ ] Enregistrer scopes / module identity dans `auth-service`
 - [ ] Implémenter le backend selon `docs/technical-design.md`
 - [ ] Implémenter `frontend-web/` si retenu
-- [ ] Dépendance `deepidoo-contracts[auth,fastapi]`
-- [ ] Entrée Helm si déploiement New Age
+- [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9)
 - [ ] Intégration `play` si elle a été validée
 
 ## Anti-patterns
@@ -362,3 +418,7 @@ La propriété des données est décidée ici par analyse :
 - ❌ Scopes inventés sans passage auth-service
 - ❌ Générer du code métier avant validation
 - ❌ Présenter la cible comme déjà implémentée
+- ❌ Créer le module sans `.github/workflows/ci.yml`
+- ❌ Laisser le CI/CD pour un passage `/wire-module-cicd` ultérieur
+- ❌ `secrets: inherit` dans un caller
+- ❌ `sonar: true` sans `sonar-project.properties` à la racine
