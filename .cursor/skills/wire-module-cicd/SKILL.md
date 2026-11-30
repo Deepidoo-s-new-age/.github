@@ -4,8 +4,9 @@ description: >-
   Wire a New Age module or FastAPI service into shared CI/CD: ci-workflows
   callers, deepilot telemetry, GHCR images, promote to helm-charts, Argo CD
   apps, previews, Grafana/Prometheus probes, and local Compose. Uses auth-service
-  as the reference implementation. Invoke with /wire-module-cicd when onboarding
-  a repo to pipelines after new-module or when migrating legacy CI.
+  as the reference implementation. new-module runs the caller phases during
+  module creation. Invoke /wire-module-cicd directly when migrating legacy CI
+  or when adding Helm, previews, and probes to an existing repo.
 disable-model-invocation: true
 ---
 
@@ -13,8 +14,10 @@ disable-model-invocation: true
 
 Bring a **service repository** up to the same CI/CD bar as **`auth-service`**
 (reference) and **`platform-api`** (API-only variant). This skill does **not**
-scaffold business logic — run **`new-module`** or **`design-module`** first when
-the repo is empty.
+scaffold business logic. **`new-module`** runs phases 0–6 and the module
+preview caller while it creates the repo. Run this skill directly when the
+repo already exists, when migrating legacy CI, or for Helm, Argo, and probes.
+Run **`design-module`** first when the goal is UI only.
 
 **Living docs:** [plans/CICD-PROGRESS.md](../../plans/CICD-PROGRESS.md),
 [ci-workflows/README.md](https://github.com/Deepidoo-s-new-age/ci-workflows/blob/main/README.md),
@@ -369,7 +372,7 @@ Report **tag pins**, **open PR URLs**, and **debt** (rulesets on Free plan, miss
 
 | Skill | Role |
 |---|---|
-| `new-module` | Contract + skeleton before CI |
+| `new-module` | Contract, skeleton, and CI/CD callers in one generation |
 | `add-compose-service` | Local Compose only |
 | `setup-local` | Clone workspace |
 | `update-module-contract` | After route changes |
