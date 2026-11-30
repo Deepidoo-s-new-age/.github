@@ -6,9 +6,9 @@ Canonical implementations: **`auth-service`** (profile A), **`platform-api`** (p
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/ci.yml` | `python-service`, `sonarqube` (`ci-v1.0.24`), `architecture`, `security`, `vue-app`, `image`, `vue-image` (`clone_deesplay`, `mount_secret: false`), `promote` |
+| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.25`, `secrets: inherit`. Inputs: `sonar`, `frontend_app`, `frontend_working_directory: frontend`, `frontend_clone_deesplay`, `frontend_mount_secret: false`, `promote_service_id: auth-service`, `sync_companions: true` |
 | `sonar-project.properties` | Repository root. `projectKey` `auth-service`. Sources `backend/app,frontend/src`. Coverage `backend/coverage.xml`. `sonar` `working_directory` is `backend` |
-| `.github/workflows/preview.yml` | Thin caller → `ci-workflows` `preview.yml` (`ci-v1.0.14`); PR label `preview` → GHCR `:sha` |
+| `.github/workflows/preview.yml` | Thin caller → `ci-workflows` `preview.yml` (`ci-v1.0.25`). The label guard lives in the reusable workflow |
 | `backend/pyproject.toml` | `deepilot`, contracts git pin, ruff, import-linter |
 | `backend/uv.lock` | Frozen deps |
 | `backend/coverage-baseline.txt` | Coverage ratchet floor |
@@ -23,7 +23,7 @@ Canonical implementations: **`auth-service`** (profile A), **`platform-api`** (p
 | `CODEOWNERS` | Review ownership |
 | `renovate.json` | Dependency bot scope |
 
-### `ci.yml` job graph (auth-service)
+### `ci.yml` job graph (inside `service.yml`, not in the caller)
 
 ```
 test ──► sonar (pull request comment; not a merge gate)
@@ -49,7 +49,7 @@ Branch: `promote/auth-service`.
 
 | Path | Notes |
 |---|---|
-| `.github/workflows/ci.yml` | No `web` / `frontend-image`; `working_directory: .`; `sonar` `working_directory: .`; single promote |
+| `.github/workflows/ci.yml` | `service.yml` `@ci-v1.0.25`. `working_directory: .`, `sonar: true`, no frontend inputs, `promote_service_id: platform-api-backend`, `sync_companions: true` |
 | `sonar-project.properties` | Repository root. `projectKey` `platform-api`. Sources `app`. Coverage `coverage.xml` |
 | `app/main.py` | Same deepilot pattern |
 | `Dockerfile` | Context repo root; same Python base and `uv` uninstall as auth-service |
@@ -62,22 +62,22 @@ Branch: `promote/auth-service`.
 
 Clone `https://github.com/Deepidoo-s-new-age/ci-workflows.git` beside the service repo when it is missing. Otherwise `git checkout main` and `git pull` before reading `README.md`, `examples/`, or a workflow file.
 
-| Component | Tag |
+| Caller | Tag |
 |---|---|
-| `image.yml`, `vue-image.yml` | `ci-v1.0.21` |
-| `sonarqube.yml` | `ci-v1.0.24` |
-| Every other reusable workflow | `ci-v1.0.14` |
+| `service.yml`, `preview.yml` | `ci-v1.0.25` |
+| Direct `image.yml`, `vue-image.yml` | `ci-v1.0.21` |
+| Direct `sonarqube.yml` | `ci-v1.0.24` |
+| Libraries and every other direct call | `ci-v1.0.14` |
 
-`ci-v1.0.21` runs Trivy (fixed HIGH/CRITICAL only), syft, and cosign inside the image job. Callers grant `id-token: write` on that job. Do not pin `ci-v1.0.15`–`ci-v1.0.20` on new image jobs: those tags either resolve the composite action in the caller repository or download syft/Trivy releases that 404.
+`service.yml` at `ci-v1.0.25` includes the image supply chain (Trivy on fixed HIGH/CRITICAL, syft, cosign). The service caller grants `id-token: write` on the workflow permissions block. Do not pin `ci-v1.0.15`–`ci-v1.0.20` on a direct image call: those tags either resolve the composite action in the caller repository or download syft/Trivy releases that 404.
 
-Examples to copy before customization:
+Examples to copy:
 
-- `ci-workflows/examples/sonarqube.yml`
-- `ci-workflows/examples/python-service.yml`
-- `ci-workflows/examples/architecture.yml`
-- `ci-workflows/examples/security.yml`
-- `ci-workflows/examples/vue-app.yml`
-- `ci-workflows/examples/vue-service.yml`
+- `ci-workflows/examples/service.yml` — service CI
+- `ci-workflows/examples/preview-service.yml` — preview
+- `ci-workflows/examples/python-package.yml` — library test
+- `ci-workflows/examples/python-release.yml` — library release
+- `ci-workflows/examples/js-package.yml` — npm release
 
 ---
 
@@ -173,15 +173,17 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 
 ```markdown
 ### CI/CD wiring
-- [ ] image `uses:` pins `ci-v1.0.21`; `sonarqube.yml` pins `ci-v1.0.24`; every other `uses:` pins `ci-v1.0.14`
-- [ ] `sonar` needs `test`, grants `pull-requests: write`, passes `vars.SONAR_HOST_URL` and `secrets.SONAR_TOKEN`, and is not a merge gate
+- [ ] service CI pins `service.yml@ci-v1.0.25` and passes `secrets: inherit`
+- [ ] preview pins `preview.yml@ci-v1.0.25` and does not copy the label `if`
+- [ ] `sonar: true` when `sonar-project.properties` exists; SonarQube is not a merge gate
 - [ ] `sonar-project.properties` is at the repository root; `working_directory` matches the coverage path (`.` or `backend`)
-- [ ] image jobs grant `id-token: write`; Dockerfile upgrades OS packages and does not leave `uv` installed
+- [ ] workflow permissions include `id-token: write` and `pull-requests: write`; Dockerfile upgrades OS packages and does not leave `uv` installed
 - [ ] `design_mode` is not `frontend_only`
 - [ ] deepilot git tag `v0.1.7` (or newer) + install() in main
 - [ ] `deepidoo-contracts` git tag matches `auth-service` (`v0.2.0` on 16 Nov 2026)
-- [ ] job ids `backend-image` / `frontend-image`; Dockerfile path matches `image.yml`
-- [ ] frontend: `clone_deesplay` when the Dockerfile uses `file:` deesplay; `mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
+- [ ] one caller job `ci`; Dockerfile path matches `backend_context` or `working_directory`
+- [ ] `promote_service_id` is set; `sync_companions` only for companion `PAIRS`
+- [ ] frontend: `frontend_clone_deesplay` when the Dockerfile uses `file:` deesplay; `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
 - [ ] values use digests, never `:latest`
 - [ ] companion `PAIRS` updated only when other previews run this image
 - [ ] coverage-baseline.txt
