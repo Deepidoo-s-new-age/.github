@@ -10,7 +10,7 @@ services:
   deepisubscriptions-api:
     volumes:
       - ../../deepisubscriptions/backend:/app
-      - ../../contracts:/opt/contracts
+      - ../../deepidoo-contracts:/opt/contracts
     command:
       [
         "sh",

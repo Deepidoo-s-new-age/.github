@@ -14,4 +14,4 @@ services:
       dockerfile: Dockerfile.dev
     volumes:
       - ../../deepi_monitor/backend/app:/app/app
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts

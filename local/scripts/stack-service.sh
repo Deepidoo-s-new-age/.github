@@ -269,7 +269,7 @@ compose_paths_for() {
       echo "Backend:  ${ROOT}/auth-service/backend"
       echo "Dockerfile.dev:  auth-service/backend/Dockerfile.dev"
       echo "Alembic:    ${ROOT}/auth-service/backend/alembic  → /app/alembic"
-      echo "Contracts:  ${ROOT}/contracts  → /contracts"
+      echo "Contracts:  ${ROOT}/deepidoo-contracts  → /contracts"
       echo "Deepilot:   ${ROOT}/deepilot   → /deepilot"
       echo "Migrate:    docker exec na-auth-api uv run alembic upgrade head"
       ;;
@@ -286,7 +286,7 @@ compose_paths_for() {
       echo "Repo:     ${ROOT}/platform-api"
       echo "Dockerfile.dev:  platform-api/Dockerfile.dev"
       echo "Alembic:    ${ROOT}/platform-api/alembic  → /app/alembic"
-      echo "Contracts:  ${ROOT}/contracts  → /contracts"
+      echo "Contracts:  ${ROOT}/deepidoo-contracts  → /contracts"
       echo "Deepilot:   ${ROOT}/deepilot   → /deepilot"
       ;;
     deepi-monitor)
@@ -294,7 +294,7 @@ compose_paths_for() {
       echo "Overlay:  local/overlays/dev-monitor.yml  (DEV=monitor)"
       echo "Backend:  ${ROOT}/deepi_monitor/backend"
       echo "Dockerfile.dev:  deepi_monitor/backend/Dockerfile.dev"
-      echo "Contracts:  ${ROOT}/contracts  → /contracts"
+      echo "Contracts:  ${ROOT}/deepidoo-contracts  → /contracts"
       ;;
     deepipush|deepipush-web)
       echo "Compose:  local/docker-compose.yml  (deepipush + deepipush-web)"

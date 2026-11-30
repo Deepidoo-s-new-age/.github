@@ -10,7 +10,7 @@ services:
     volumes:
       - ../../deepiflow/backend/app:/app/app
       - ../../deepiflow/backend/migrations:/app/migrations
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
       - na_deepiflow_data:/app/data
     command:
       [

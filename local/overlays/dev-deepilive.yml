@@ -11,7 +11,7 @@ services:
       - ../../deepi_live/backend/app:/app/app
       - ../../deepi_live/backend/alembic:/app/alembic
       - ../../deepi_live/backend/alembic.ini:/app/alembic.ini
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
       - ../../deepilot:/deepilot
 
   deepilive:

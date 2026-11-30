@@ -21,7 +21,7 @@ The module is in **UI/UX design** phase. Apply all of the following:
   - any change under `backend/` (create or edit);
   - FastAPI routes, SQLAlchemy models, repositories, migrations, Redis;
   - registering scopes or module identity in `auth-service`;
-  - changing `platform-api`, `contracts` runtime packages, or Helm for this module;
+  - changing `platform-api`, `deepidoo-contracts` runtime packages, or Helm for this module;
   - inventing real persistence or treating mocks as production APIs.
 - Keep `docs/module.yaml` honest: frontend routes may list `api_groups` as
   **mock / à venir**; do not present backend as implemented.
@@ -36,6 +36,6 @@ Normal New Age rules apply (full stack allowed per other RULE-GLOBAL-* rules).
 ### Scope
 
 - Applies to **module repositories** that own a filled `docs/module.yaml`.
-- Does **not** apply to foundations (`contracts`, `auth-service`, `platform-api`),
+- Does **not** apply to foundations (`deepidoo-contracts`, `auth-service`, `platform-api`),
   `play`, `deesplay`, or `helm-charts` unless that repo's own `docs/module.yaml`
   sets `design_mode: frontend_only`.

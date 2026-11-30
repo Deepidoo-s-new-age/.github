@@ -13,4 +13,4 @@ services:
       dockerfile: Dockerfile.dev
     volumes:
       - ../../REPO/app:/app/app
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts

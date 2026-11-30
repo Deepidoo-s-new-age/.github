@@ -17,5 +17,5 @@ services:
       - ../../auth-service/backend/app:/app/app
       - ../../auth-service/backend/alembic:/app/alembic
       - ../../auth-service/backend/alembic.ini:/app/alembic.ini
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
       - ../../deepilot:/deepilot

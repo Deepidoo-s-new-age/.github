@@ -1,6 +1,6 @@
 # dir_name	git_clone_url
 # Foundations (Deepidoo-s-new-age)
-contracts	git@github.com:Deepidoo-s-new-age/deepidoo-contracts.git
+deepidoo-contracts	git@github.com:Deepidoo-s-new-age/deepidoo-contracts.git
 deepilot	git@github.com:Deepidoo-s-new-age/deepilot.git
 auth-service	git@github.com:Deepidoo-s-new-age/auth-service.git
 platform-api	git@github.com:Deepidoo-s-new-age/platform-api.git

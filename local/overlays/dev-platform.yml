@@ -16,5 +16,5 @@ services:
       - ../../platform-api/app:/app/app
       - ../../platform-api/alembic:/app/alembic
       - ../../platform-api/alembic.ini:/app/alembic.ini
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
       - ../../deepilot:/deepilot
