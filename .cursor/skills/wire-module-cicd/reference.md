@@ -175,8 +175,8 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 ### CI/CD wiring
 - [ ] service CI pins `service.yml@ci-v1.0.25` and passes `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name
 - [ ] preview pins `preview.yml@ci-v1.0.25` and does not copy the label `if`
-- [ ] `sonar: true` when `sonar-project.properties` exists; SonarQube is not a merge gate
-- [ ] `sonar-project.properties` is at the repository root; `working_directory` matches the coverage path (`.` or `backend`)
+- [ ] `sonar-project.properties` is committed at the repository root in the same change as `sonar: true`; the flag is omitted when the file is absent. SonarQube is not a merge gate
+- [ ] coverage path matches `working_directory` (`backend/coverage.xml` or `coverage.xml`)
 - [ ] workflow permissions include `id-token: write` and `pull-requests: write`; Dockerfile upgrades OS packages and does not leave `uv` installed
 - [ ] `design_mode` is not `frontend_only`
 - [ ] deepilot git tag `v0.1.7` (or newer) + install() in main
