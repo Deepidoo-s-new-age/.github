@@ -2,7 +2,7 @@
 
 ## Ordre de lecture
 
-1. `contracts` — contrats et modèles partagés.
+1. `deepidoo-contracts` — contrats et modèles partagés.
 2. `auth-service` — identités, autorisations et tokens.
 3. `platform-api` — cœur produit (orgs, sites, spots, devices, contents).
 4. Les modules métier, par exemple `play_music_ai`.
@@ -11,7 +11,7 @@ Chaque dépôt conserve son propre cycle de version, ses dépendances, ses tests
 déploiement. Le fait qu’ils soient ouverts dans le même workspace ne constitue pas un
 monorepo.
 
-## Fondation 1 — `contracts`
+## Fondation 1 — `deepidoo-contracts`
 
 Package Python `deepidoo-contracts`, publié et versionné indépendamment.
 
@@ -150,7 +150,7 @@ n’accepte encore que le Bearer utilisateur + scope `content:read`.
 
 ```text
 New Age                        ← ensemble de dépôts, pas un monorepo de build
-├── contracts/                 ← package pip deepidoo-contracts (pas un service)
+├── deepidoo-contracts/        ← package pip deepidoo-contracts (pas un service)
 │   └── src/deepidoo_contracts/
 │       ├── auth/
 │       │   ├── tokens/        ← encode* / decode / validate / claims / jti Redis

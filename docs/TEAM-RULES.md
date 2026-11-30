@@ -23,7 +23,7 @@ Ne pas recréer de second dossier de règles ni de `RULE-GLOBAL-*.md` à la raci
 | [Catalogue des règles](RULES-CATALOG.md) | Nom, contenu, mode d’application et globs de chaque règle |
 | [Skills d’équipe](../.cursor/skills/README.md) | `/new-module`, `/design-module`, `/new-project`, `/update-module-contract`, `/review-module` |
 | [Validation CI future](CI-CONTRACT-VALIDATION.md) | Contrôles envisagés sur contrats, routes et scopes |
-| [Template de contrat module](https://github.com/Deepidoo-s-new-age/deepidoo-contracts/blob/main/docs/module-contract.TEMPLATE.yaml) | Forme YAML partagée (dans `contracts`) |
+| [Template de contrat module](https://github.com/Deepidoo-s-new-age/deepidoo-contracts/blob/main/docs/module-contract.TEMPLATE.yaml) | Forme YAML partagée (dans `deepidoo-contracts`) |
 | [Contrat Play Music AI](https://github.com/Deepidoo/play_music_ai/blob/main/docs/module.yaml) | Contrat rempli, dans le dépôt du module |
 
 Dépôts : [deepidoo-contracts](https://github.com/Deepidoo-s-new-age/deepidoo-contracts) ·

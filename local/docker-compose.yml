@@ -386,7 +386,7 @@ services:
       dockerfile: Dockerfile.dev
     volumes:
       - ../../messaging/backend/app:/src/messaging/backend/app
-      - ../../contracts:/src/contracts
+      - ../../deepidoo-contracts:/src/contracts
       - ../../deepilot:/src/deepilot
       - na_messaging_venv:/src/messaging/backend/.venv
       - na_messaging_data:/src/messaging/backend/data_storage
@@ -489,7 +489,7 @@ services:
       context: ../../scheduler
       dockerfile: Dockerfile
       additional_contexts:
-        contracts: ../../contracts
+        contracts: ../../deepidoo-contracts
     ports:
       - "${SCHEDULER_HOST_PORT:-8002}:8000"
     environment:
@@ -568,7 +568,7 @@ services:
     volumes:
       - ../../deepipush/backend/app:/app/app
       - ../../deepipush/backend/migrations:/app/migrations
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
     ports:
       - "${DEEPIPUSH_HOST_PORT:-8011}:8000"
     extra_hosts:
@@ -831,7 +831,7 @@ services:
       PUBLIC_APP_URL: http://deepikiosk.${NEW_AGE_DOMAIN:-new-age.me}
     volumes:
       - ../../deepikiosk/backend:/app
-      - ../../contracts:/contracts:ro
+      - ../../deepidoo-contracts:/contracts:ro
       - na_deepikiosk_data:/data/media
     ports:
       - "${DEEPIKIOSK_API_HOST_PORT:-3023}:8000"
@@ -931,7 +931,7 @@ services:
     volumes:
       - ../../deepiflow/backend/app:/app/app
       - ../../deepiflow/backend/migrations:/app/migrations
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
       - na_deepiflow_data:/app/data
     ports:
       - "${DEEPIFLOW_API_HOST_PORT:-8004}:8000"
@@ -1003,7 +1003,7 @@ services:
       - ../../deepi_live/backend/app:/app/app
       - ../../deepi_live/backend/alembic:/app/alembic
       - ../../deepi_live/backend/alembic.ini:/app/alembic.ini
-      - ../../contracts:/contracts
+      - ../../deepidoo-contracts:/contracts
       - ../../deepilot:/deepilot
     ports:
       - "${DEEPILIVE_API_HOST_PORT:-8092}:8000"
@@ -1061,7 +1061,7 @@ services:
       context: ../../deepisubscriptions
       dockerfile: backend/Dockerfile
       additional_contexts:
-        contracts: ../../contracts
+        contracts: ../../deepidoo-contracts
     environment:
       APP_NAME: Subscriptions
       ENVIRONMENT: development

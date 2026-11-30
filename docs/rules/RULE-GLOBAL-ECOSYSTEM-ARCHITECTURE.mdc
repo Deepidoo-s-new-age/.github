@@ -8,8 +8,8 @@ alwaysApply: true
 ## Rule
 
 - Treat New Age as a workspace of independent Git repositories, never as one build monorepo.
-- Read in dependency order: `contracts` → `auth-service` → `platform-api` → business modules.
-- `contracts` owns shared data contracts and user-token validation; it is not a runtime service.
+- Read in dependency order: `deepidoo-contracts` → `auth-service` → `platform-api` → business modules.
+- `deepidoo-contracts` owns shared data contracts and user-token validation; it is not a runtime service.
 - `auth-service` exclusively owns login, JWT issuance, role bindings and ACL evaluation.
 - `platform-api` owns shared platform/core resources and exposes them through `/v1/*`.
 - `scheduler` owns **Celery Beat plannings**, the **Redis broker** for published jobs, and

@@ -23,7 +23,7 @@ en local, le workspace New Age les charge via des symlinks dans `.cursor/rules/`
 
 | Dépôt | Nom | Fichier | Contenu | Application | Globs |
 |---|---|---|---|---|---|
-| `contracts` | deepidoo-contracts team contract | `.cursor/rules/10-team-contract.mdc` | Contrats partagés uniquement, nommage, semver, impact consommateurs | Always | Tout le dépôt |
+| `deepidoo-contracts` | deepidoo-contracts team contract | `.cursor/rules/10-team-contract.mdc` | Contrats partagés uniquement, nommage, semver, impact consommateurs | Always | Tout le dépôt |
 | `auth-service` | auth-service routes and permissions | `.cursor/rules/10-routes-permissions.mdc` | Routes possédées, source ACL, enregistrement des scopes, identité module | Conditionnelle | `backend/app/**/*.{py,csv}` |
 | `platform-api` | platform-api route and scope contract | `.cursor/rules/10-route-scope-contract.mdc` | Alignement route/scope CRUD, routes core custom, comportement auth | Conditionnelle | `app/api/**/*.py` |
 | `platform-api` | platform-api tenant / X-ORGANIZATION-ID | `.cursor/rules/11-tenant-organisation.mdc` | `TenantScope` obligatoire sur `CrudRouter`, visibilité bornée par l'arbre JWT, codes HTTP, cache, tests | Conditionnelle | `app/**/*.py`, `tests/**/*.py` |
@@ -37,7 +37,7 @@ en local, le workspace New Age les charge via des symlinks dans `.cursor/rules/`
 
 | Fichier | Rôle |
 |---|---|
-| `contracts/docs/module-contract.TEMPLATE.yaml` | Forme vide partagée (versionnée dans `contracts`) |
+| `deepidoo-contracts/docs/module-contract.TEMPLATE.yaml` | Forme vide partagée (versionnée dans `deepidoo-contracts`) |
 | `{module-repo}/docs/module.yaml` | Contrat rempli canonique (versionné dans le module) |
 | `play_music_ai/docs/module.yaml` | Play Music AI — objectifs, routes, droits, fichiers, dépendances |
 

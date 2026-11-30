@@ -28,7 +28,7 @@ page gutters).
 
 - **`play`**, **`playdoo`**, standalone **`deesplay`** (design system only).
 - **`auth-service/frontend`** (ACL admin — not a product module shell).
-- **`helm-charts`**, **`contracts`**, **`platform-api`**, backends without UI.
+- **`helm-charts`**, **`deepidoo-contracts`**, **`platform-api`**, backends without UI.
 - Legacy **`frontend/`** (non–`frontend-web`) in a module — **do not extend**; migrate
   or leave deprecated unless explicitly asked.
 

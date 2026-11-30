@@ -132,7 +132,7 @@ Catalogue des clones : `local/repos.tsv` (`make clone` / `make repos-check`).
 
 | Groupe | Dépôts |
 |---|---|
-| Foundations | `contracts`, `deepilot`, `auth-service`, `platform-api`, `deesplay` |
+| Foundations | `deepidoo-contracts`, `deepilot`, `auth-service`, `platform-api`, `deesplay` |
 | Infra | `messaging`, `scheduler` |
 | Apps | `deepipush` (ex `call_me_maybe`), `deepivoice`, `deepi_monitor`, `deepi_live`, `deepiads`, `deepikiosk`, `deepiflow`, `deepisubscriptions` |
 | Clients | `play`, `play_music_ai` |
@@ -209,7 +209,7 @@ make up PROFILES=full DEV="auth platform deepipush deepivoice deepiads deepikios
 | Défaut | `image:` GHCR dans `docker-compose.yml` (`AUTH_IMAGE` / `PLATFORM_IMAGE`) |
 | Dev | overlay `overlays/dev-<app>.yml` via `DEV=auth`, `platform`, `monitor`, `deepipush`, `deepivoice`, `deepiads`, `deepikiosk`, `deepiflow`, `deepilive`, `deepisubscriptions` |
 
-L’overlay force `build:` + volumes (`app/`, `contracts/`) + `Dockerfile.dev`
+L’overlay force `build:` + volumes (`app/`, `deepidoo-contracts/`) + `Dockerfile.dev`
 (uvicorn `--reload`).
 
 Quand l’image GHCR n’existe pas encore : utilise `DEV=…` (build local).
@@ -228,8 +228,8 @@ make service SERVICE=auth-admin
 make service SERVICE=platform   # alias de platform-api
 ```
 
-**CONTRACTS=yes** = le sibling `contracts/` (deepidoo-contracts) est monté en
-`/contracts` dans l’API (overlays `DEV=auth|platform`) — code contracts éditable
+**CONTRACTS=yes** = le sibling `deepidoo-contracts/` est monté en
+`/contracts` dans l’API (overlays `DEV=auth|platform`) — code éditable
 à chaud. `-` = non applicable (infra / auth-admin) ou image GHCR sans ce mount.
 
 ## Que lancer ?
