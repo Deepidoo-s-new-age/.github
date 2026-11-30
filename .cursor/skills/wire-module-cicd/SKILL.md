@@ -30,19 +30,19 @@ the repo is empty.
 | **B — API only** | `platform-api` | Single FastAPI tree (`backend/` or repo root), one image, single promote |
 | **C — Business module** | A or B + `docs/module.yaml` | Same CI as A/B; Helm names follow `<module-id>-backend` / optional `frontend-web` |
 
-Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.14`**); promote remains **per repo** (helm-charts digest PRs). Copy `ci-workflows/examples/preview-service.yml` or `auth-service` / `platform-api` callers.
+Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is an input of **`service.yml`** (`promote_service_id`, optional `sync_companions`), not a script copied into the service repo. Copy `ci-workflows/examples/service.yml` and `examples/preview-service.yml`.
 
 ## Hard rules
 
 1. Organization **`Deepidoo-s-new-age`** only — reusable workflows refuse other owners.
-2. Pin the tag from the table in phase 3 — never `@main`, and never an older `ci-v1.0.*` tag copied from history. Image jobs are **`ci-v1.0.21`**. `sonarqube.yml` is **`ci-v1.0.24`**. Every other reusable workflow stays **`ci-v1.0.14`**. The tag is created on `ci-workflows` `main` with **Actions → Tag ci release** after that commit merges. A caller that names the tag fails until the tag exists.
+2. Pin the tag from the table in phase 3 — never `@main`, and never an older `ci-v1.0.*` tag copied from history. A service CI file and its preview file pin **`ci-v1.0.25`** on `service.yml` and `preview.yml`. That pin selects the nested test, architecture, security, SonarQube, image, and promote workflows. A caller that still calls `image.yml` or `vue-image.yml` directly stays on **`ci-v1.0.21`**. A caller that still calls `sonarqube.yml` directly stays on **`ci-v1.0.24`**. Library and other direct calls stay on **`ci-v1.0.14`**. The tag is created on `ci-workflows` `main` with **Actions → Tag ci release** after that commit merges. A caller that names the tag fails until the tag exists.
 3. **`deepilot`** git tag **`v0.1.7`** (or newer) in `[project].dependencies`, not dev-only. `0.1.6` crashes when `httpx` is absent. CI runs `python -m deepilot.probe`.
 4. **`deepidoo-contracts`** git tag is the tag on `auth-service` `main` today (`v0.2.0`). Do not copy `v0.1.0` from old progress notes.
 5. **`docs/module.yaml`** filled for business modules; architecture job compares routes. If `design_mode: frontend_only`, stop. Do not add backend, images, or Helm until the user clears that flag.
 6. **No secrets in git** — inert placeholders in values; real JWT via `runtime-env` in prod.
 7. **Deployments only in `helm-charts`** — service repos push images + open digest PRs, never `kubectl`. Delete a repo-local `docker-compose.yml` and any Helm chart inside the module repo once `.github/local` and `helm-charts` own them.
 8. Ask the user to create both module repository secrets in phase 0 (`SCHEMAS_READ_TOKEN`, `HELM_CHARTS_TOKEN`). Do not create the tokens, and do not put token values in git. Link the GHCR package to the repository so `packages: write` can push.
-9. Caller job ids are **`backend-image`** and **`frontend-image`**. Promote reads `needs.<job>.outputs.digest`.
+9. The service caller has one job, **`ci`**, calling `service.yml` with `secrets: inherit`. Do not copy image jobs or the promote script into the service repo. `service.yml` reads the image digests. The preview caller job id stays **`preview`**.
 10. Helm values use an **image digest**. `image.yml` also pushes `:latest`; nothing in values may reference it.
 11. **One process per Deployment.** A Celery worker is not the API chart. Scheduler charts stay out of scope (RULE-GLOBAL-SCHEDULER).
 12. Do not add this image to `tools/sync_companion_digests.py` `PAIRS` unless other previews run it as a companion. A missing companion file makes every auth and platform promote fail.
@@ -57,7 +57,7 @@ Do this before phase 1 when the repo already has code and is not on this plan:
 1. Read `docs/module.yaml`. `design_mode: frontend_only` stops the rest of this skill.
 2. Inventory and remove, in the same change, the old pipeline: extra workflows, a second image publisher, a repo `docker-compose.yml`, and in-repo Helm. Deploys stay in `helm-charts`.
 3. Match the tree to the workflows. `image.yml` builds `<context>/Dockerfile` unless `dockerfile` is set, and that path must end with `Dockerfile`. UI is `frontend` or `frontend-web`: set `vue-app` `working_directory`, the image `context`, and preview `frontend_context` to that directory.
-4. BuildKit secret id must match the Dockerfile. `vue-image.yml` `secret_id` defaults to `github_token` and `mount_secret` defaults to true. Set `mount_secret: false` when the Dockerfile mounts no secret. A `file:` dependency on deesplay sets `clone_deesplay: true` on **both** `vue-image.yml` and preview (`auth-service` does this and mounts no secret). A UI that does not use deesplay leaves `clone_deesplay` false. Do not copy the Trivy, syft, or cosign steps into the caller.
+4. BuildKit secret id must match the Dockerfile. On the service caller, `frontend_secret_id` defaults to `github_token` and `frontend_mount_secret` defaults to true. Set `frontend_mount_secret: false` when the Dockerfile mounts no secret. A `file:` dependency on deesplay sets `frontend_clone_deesplay: true` and preview `clone_deesplay: true` (`auth-service` does this and mounts no secret). A UI that does not use deesplay leaves both false. Do not copy the Trivy, syft, or cosign steps into the caller.
 5. Bootstrap gates from the current tree, in order. Measure coverage and commit `coverage-baseline.txt` before `coverage_source`. Put every existing route in `docs/module.yaml` or `docs/architecture-baseline.txt` before the architecture job is required. Commit `docs/openapi.json` from the generator the architecture workflow runs. Fix `pip-audit` and Semgrep by bumping dependencies. Do not disable the security job. Add import-linter only when the boundaries already pass.
 6. Wire runtime env the charts need: in-cluster URLs for auth-service and platform-api, JWT via `deepidoo-contracts`, the module Postgres schema, the Redis DB index, and `DEEPILOT_*`. `GET /health` must answer without a database. An empty digest must skip the release (same pattern as the frontend chart) so the first Argo sync is not a crash.
 7. Copy migrate and seed blocks only when the image contains those commands.
@@ -149,53 +149,66 @@ In the directory that holds `pyproject.toml` + `uv.lock` (usually `backend/`):
 
 ## Phase 3 — GitHub Actions (`ci-workflows`)
 
-Clone `ci-workflows` when it is not next to the service repo. When the clone exists, `git checkout main` and `git pull` before reading workflows. Create `.github/workflows/ci.yml` from that checkout. Copy structure from **`auth-service/.github/workflows/ci.yml`** (profile A) or **`platform-api/.github/workflows/ci.yml`** (profile B).
+Clone `ci-workflows` when it is not next to the service repo. When the clone exists, `git checkout main` and `git pull` before reading workflows. Create `.github/workflows/ci.yml` from `ci-workflows/examples/service.yml`. Copy **`auth-service/.github/workflows/ci.yml`** (profile A) or **`platform-api/.github/workflows/ci.yml`** (profile B) after those files call `service.yml`.
 
 **Pin these tags** (update only when [ci-workflows/README](https://github.com/Deepidoo-s-new-age/ci-workflows/blob/main/README.md) says so):
 
-| Job | Workflow | Tag |
+| Caller | Workflow | Tag |
 |---|---|---|
-| `test` | `python-service.yml` | `ci-v1.0.14` |
-| `architecture` | `architecture.yml` | `ci-v1.0.14` |
-| `security` | `security.yml` | `ci-v1.0.14` |
-| `web` (Vue) | `vue-app.yml` | `ci-v1.0.14` |
-| `sonar` | `sonarqube.yml` | `ci-v1.0.24` |
-| `backend-image` | `image.yml` | `ci-v1.0.21` |
-| `frontend-image` | `vue-image.yml` | `ci-v1.0.21` |
-| `preview` | `preview.yml` | `ci-v1.0.14` |
+| service CI | `service.yml` | `ci-v1.0.25` |
+| preview | `preview.yml` | `ci-v1.0.25` |
 | library test | `python-package.yml` | `ci-v1.0.14` |
 | library release | `python-release.yml` | `ci-v1.0.14` |
 | npm release | `js-package.yml` | `ci-v1.0.14` |
 
-**Caller inputs** (adjust per repo):
+`service.yml` calls the test, architecture, security, SonarQube, image, and promote workflows from that same commit. Do not pin those workflows again in the service repo.
 
-- `working_directory`: `backend` or `.`
-- `checkout_contracts: false` when lockfile uses git tag for contracts
-- `coverage_source: app` when ratchet is ready
-- `telemetry_app`: `app.main:app` if layout differs
+The caller grants this permissions block and passes `secrets: inherit`. `service.yml` maps `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN`. GitHub keeps the intersection of the caller permissions and the called workflow. Missing `id-token: write` makes the sign step fail after a successful push. Missing `pull-requests: write` makes the SonarQube comment fail after a successful scan.
 
-Grant job permissions: `test` → `actions: write`; `sonar` → `contents: read`, `actions: read`, and `pull-requests: write`; image jobs → `contents: read`, `packages: write`, and `id-token: write` (cosign on `main`); `web` → `packages: read`. GitHub keeps the intersection of the caller permissions and the called workflow. Missing `id-token: write` makes the sign step fail after a successful push. Missing `pull-requests: write` on `sonar` makes the comment step fail after a successful scan.
+```yaml
+permissions:
+  contents: read
+  actions: write
+  packages: write
+  id-token: write
+  pull-requests: write
+
+jobs:
+  ci:
+    uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/service.yml@ci-v1.0.25
+    secrets: inherit
+    with:
+      coverage_source: app
+      backend_image_name: your-service
+      promote_service_id: your-service
+```
+
+**Caller inputs** (omit a key when the default fits):
+
+- `working_directory`: `backend` (default) or `.`
+- `coverage_source: app` when the ratchet is ready
+- `checkout_contracts`: default false, for a lockfile that installs contracts from a git tag
+- `telemetry_app` / `telemetry_path` when the application or the health path differs
+- `webapp_database_url` when pytest needs a different inert URL
+- `sonar: true` to import coverage. `sonar_working_directory` when that directory differs from `working_directory`
+- `backend_image_name`: GHCR image name
+- `frontend_app: true` and `frontend_image_name` when the Vue app is tested and published
+- `frontend_working_directory` and `frontend_context`: default `frontend-web`. `auth-service` uses `frontend` for both
+- `frontend_clone_deesplay: true` and `frontend_mount_secret: false` for a `file:` deesplay dependency (`auth-service`, `deepipush`)
+- `frontend_secret_id: npm_token` when the Dockerfile mounts an npm token (`messaging`)
+- `frontend_image_name` without `frontend_app` when the image is built but `vue-app` must not install (`deepipush`)
+- `promote_service_id`: helm-charts branch suffix `promote/<id>`. Required while `promote` stays true (the default). A push to `main` fails when it is empty
+- `sync_companions: true` only for images listed in `tools/sync_companion_digests.py` `PAIRS` (`auth-service`, `platform-api`)
+- `extra_backend_values`: comma-separated extra preproduction basenames that receive the backend digest (a worker chart)
+- `promote: false` to publish images without opening a helm-charts pull request
+
+Images push only on a push to `main`. A pull request builds them and does not push. SonarQube does not block the image jobs.
 
 ### SonarQube
 
-Copy the `sonar` job from `ci-workflows/examples/sonarqube.yml`. It `needs: test` because it downloads the `coverage` artifact from that job. Do not add `sonar` to the `needs` list of `backend-image`, `frontend-image`, or promote. A red quality gate does not fail the job and does not block merge.
+Set `sonar: true` on the `service.yml` caller. Do not copy a `sonar` job. `service.yml` downloads the `coverage` artifact from the test job and passes `vars.SONAR_HOST_URL` and `secrets.SONAR_TOKEN`. A red quality gate does not fail the job and does not block merge.
 
-```yaml
-  sonar:
-    needs: test
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: write
-    uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/sonarqube.yml@ci-v1.0.24
-    with:
-      working_directory: backend
-      sonar_host_url: ${{ vars.SONAR_HOST_URL }}
-    secrets:
-      sonar_token: ${{ secrets.SONAR_TOKEN }}
-```
-
-`working_directory` is the directory whose pytest `coverage.xml` is imported. Use `backend` when the API lives under `backend/` (auth-service). Use `.` when the API is the repository root (platform-api).
+`working_directory` is the directory whose pytest `coverage.xml` is imported, unless `sonar_working_directory` is set. Use `backend` when the API lives under `backend/` (auth-service). Use `.` when the API is the repository root (platform-api).
 
 Commit `sonar-project.properties` at the **repository root**. The job looks for that file there, not inside `working_directory`.
 
@@ -213,7 +226,7 @@ On a push to `main`, the scan updates `sonar.projectKey`. On a pull request, the
 
 Do not set `sonar.qualitygate.wait=true`. Do not fail the caller when the gate is red. A missing `SONAR_HOST_URL`, `SONAR_TOKEN`, or `sonar-project.properties` fails the job. A compute-engine failure fails the job, because then there is no report to comment. The server is one Community Build for the cluster (`http://sonarqube.51.178.114.227.sslip.io`); it is not installed per environment.
 
-**Promote job:** copy from reference; set branch `promote/<service>`, values paths, and `HELM_CHARTS_TOKEN` script. Profile A updates **two** digest files; B updates one.
+**Promote:** do not copy the shell script. `promote_service_id` is the helm-charts branch `promote/<id>`. Profile A also sets `frontend_image_name`. Set `sync_companions: true` only when this service's images are in `PAIRS`. A second values file that must record the same backend digest is `extra_backend_values`.
 
 Libraries without FastAPI use **`python-package.yml`** — no deepilot probe.
 
@@ -221,11 +234,11 @@ Libraries without FastAPI use **`python-package.yml`** — no deepilot probe.
 
 ## Phase 4 — Docker / GHCR
 
-- Image name = workflow `image_name` (e.g. `auth-service-backend`).
-- `push: true` only on `push` to `main`; PRs build without push (`load: true` inside the reusable workflow).
-- `backend-image` `needs: [test, architecture, security]` (+ `web` if present).
-- Frontend image (profile A): `vue-image.yml`, not a custom job. `auth-service` sets `context: frontend`, `clone_deesplay: true`, `mount_secret: false`. A UI that installs from GitHub Packages keeps `mount_secret: true` and sets `secret_id` to the id the Dockerfile mounts (`github_token` or `npm_token`).
-- `ci-v1.0.21` runs Trivy, syft, and cosign after the build. Trivy fails HIGH/CRITICAL findings that have a vendor fix (`--ignore-unfixed`). Upgrade OS packages in the Dockerfile (`apt-get upgrade` or `apk upgrade`) so fixed packages are not left in the base layer. A repository-root `.trivyignore` replaces the action default. syft writes a CycloneDX SBOM and does not fail the job. cosign signs the digest only when `push` is true.
+- Image name = `backend_image_name` / `frontend_image_name` (e.g. `auth-service-backend`).
+- `service.yml` pushes only on a push to `main`. A pull request builds without pushing.
+- Images wait for tests, architecture, security, and the Vue job when `frontend_app` is true. They do not wait for SonarQube.
+- Frontend image (profile A): set `frontend_image_name` on the same caller. `auth-service` sets `frontend_context: frontend`, `frontend_clone_deesplay: true`, `frontend_mount_secret: false`. A UI that installs from GitHub Packages keeps `frontend_mount_secret: true` and sets `frontend_secret_id` to the id the Dockerfile mounts (`github_token` or `npm_token`).
+- The image workflow inside `service.yml` runs Trivy, syft, and cosign after the build. Trivy fails HIGH/CRITICAL findings that have a vendor fix (`--ignore-unfixed`). Upgrade OS packages in the Dockerfile (`apt-get upgrade` or `apk upgrade`) so fixed packages are not left in the base layer. A repository-root `.trivyignore` replaces the action default. syft writes a CycloneDX SBOM and does not fail the job. cosign signs the digest only when the image is pushed.
 - Do not vendor the supply-chain script or call `.github/actions/supply-chain-image` from the service repo. A relative action path resolves in the caller, which has no such action.
 
 Package visibility: org GHCR; cluster needs `ghcr` pull secret (already on shared cluster).
@@ -247,12 +260,12 @@ Import-linter: add contracts to `pyproject.toml` when enforcing handler boundari
 
 ## Phase 6 — Optional Vue CI (profile A / module UI)
 
-- `vue-app.yml` with `working_directory: frontend` or `frontend-web` (the directory that contains `package.json`).
-- `frontend/.npmrc`: scope registry, `legacy-peer-deps` if needed, `packages_read_token` secret.
-- `run_build: false` until clean production build in CI.
-- **dependency-cruiser** in web job when `auth-service` pattern is required.
+- Set `frontend_app: true` and `frontend_working_directory` to `frontend` or `frontend-web` (the directory that contains `package.json`).
+- `frontend/.npmrc`: scope registry, `legacy-peer-deps` if needed. The token is `SCHEMAS_READ_TOKEN`, passed by `service.yml`.
+- `frontend_run_build` stays false until a clean production build exists in CI.
+- **dependency-cruiser** in the web job when the `auth-service` pattern is required.
 
-Module **`frontend-web/`**: same job shape, `vue-image.yml` `@ci-v1.0.21`. Final nginx image: match `auth-service/frontend/Dockerfile` — `nginx:1.30.6-alpine3.24` and `apk upgrade --no-cache`. `nginx:1.27-alpine` fails Trivy on fixed Alpine 3.21 findings. `push: false` on pull requests and `push` only on `main` are inputs of `vue-image.yml`; do not add a second publisher that pushes `:latest`.
+Module **`frontend-web/`**: same caller inputs, plus `frontend_image_name`. Final nginx image: match `auth-service/frontend/Dockerfile` — `nginx:1.30.6-alpine3.24` and `apk upgrade --no-cache`. `nginx:1.27-alpine` fails Trivy on fixed Alpine 3.21 findings. Do not add a second publisher that pushes `:latest`.
 
 ---
 
@@ -303,9 +316,9 @@ Run `helm-charts` CI locally if possible: helmfile render / kubeconform per repo
 
 Only if the module needs PR namespaces:
 
-1. **`preview.yml`** — copy `ci-workflows/examples/preview-service.yml`, set `service_id`, image names, `frontend_context` (`frontend` or `frontend-web`), `clone_deesplay`, and optional `build_frontend`; pin `@ci-v1.0.14`. API-only callers leave `build_frontend` false. **Run workflow** must still add the `preview` label (`label` uses `!cancelled()` so a skipped frontend job does not skip it).
+1. **`preview.yml`** — copy `ci-workflows/examples/preview-service.yml`, set `service_id`, image names, `frontend_context` (`frontend` or `frontend-web`), `clone_deesplay`, and optional `build_frontend`; pin `@ci-v1.0.25`. Do not copy the label `if`: `preview.yml` runs on the `preview` label, on `synchronize` while that label is present, or on `workflow_dispatch`. API-only callers leave `build_frontend` false. **Run workflow** must still add the `preview` label (`label` uses `!cancelled()` so a skipped frontend job does not skip it).
 2. **`argocd/apps/preview-applicationsets.yaml`** — new ApplicationSet (copy `preview-auth-service` block). Each preview namespace is a **preproduction lookalike**: Postgres, Redis, existing foundations at **companion** digests, PR service at **`head_sha`**, migrate+seed, in-cluster service URLs.
-3. **`environments/preview/companion-*.values.yaml`** — preproduction digest; promote runs `sync_companion_digests.py` in the service promote job.
+3. **`environments/preview/companion-*.values.yaml`** — preproduction digest. The service caller sets `sync_companions: true` only when its images are in `PAIRS`; `service.yml` then runs `sync_companion_digests.py`.
 4. **`charts/preview-namespace/values.yaml`** / **`preview-sweeper`** — add repo name to allowed set; raise quota if the stack grows.
 5. Label **`preview`** on PR; several labeled PRs may run **concurrently** (one namespace each).
 
@@ -335,7 +348,7 @@ Run **`add-compose-service`** to add API/UI to `.github/local/docker-compose.yml
 
 | Check | How |
 |---|---|
-| CI green on PR | All reusable jobs pass, including Telemetry. Every image `main` publishes was built on the PR (`push: false`) |
+| CI green on PR | The `ci` job's nested checks pass, including Telemetry. Every image `main` publishes was built on the PR (push only on `main`) |
 | SonarQube comment | The pull request has one SonarQube comment after `sonar`. A red quality gate still leaves that job green |
 | Preview label | API-only **Run workflow** adds the `preview` label |
 | Image on `main` | GHCR tag = git sha |
