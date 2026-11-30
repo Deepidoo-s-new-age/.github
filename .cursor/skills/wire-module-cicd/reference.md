@@ -6,7 +6,7 @@ Canonical implementations: **`auth-service`** (profile A), **`platform-api`** (p
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.25`, `secrets: inherit`. Inputs: `sonar`, `frontend_app`, `frontend_working_directory: frontend`, `frontend_clone_deesplay`, `frontend_mount_secret: false`, `promote_service_id: auth-service`, `sync_companions: true` |
+| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.25`, passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Inputs: `sonar`, `frontend_app`, `frontend_working_directory: frontend`, `frontend_clone_deesplay`, `frontend_mount_secret: false`, `promote_service_id: auth-service`, `sync_companions: true` |
 | `sonar-project.properties` | Repository root. `projectKey` `auth-service`. Sources `backend/app,frontend/src`. Coverage `backend/coverage.xml`. `sonar` `working_directory` is `backend` |
 | `.github/workflows/preview.yml` | Thin caller → `ci-workflows` `preview.yml` (`ci-v1.0.25`). The label guard lives in the reusable workflow |
 | `backend/pyproject.toml` | `deepilot`, contracts git pin, ruff, import-linter |
@@ -173,7 +173,7 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 
 ```markdown
 ### CI/CD wiring
-- [ ] service CI pins `service.yml@ci-v1.0.25` and passes `secrets: inherit`
+- [ ] service CI pins `service.yml@ci-v1.0.25` and passes `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name
 - [ ] preview pins `preview.yml@ci-v1.0.25` and does not copy the label `if`
 - [ ] `sonar: true` when `sonar-project.properties` exists; SonarQube is not a merge gate
 - [ ] `sonar-project.properties` is at the repository root; `working_directory` matches the coverage path (`.` or `backend`)

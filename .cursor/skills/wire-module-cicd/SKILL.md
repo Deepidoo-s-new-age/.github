@@ -42,7 +42,7 @@ Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is
 6. **No secrets in git** — inert placeholders in values; real JWT via `runtime-env` in prod.
 7. **Deployments only in `helm-charts`** — service repos push images + open digest PRs, never `kubectl`. Delete a repo-local `docker-compose.yml` and any Helm chart inside the module repo once `.github/local` and `helm-charts` own them.
 8. Ask the user to create both module repository secrets in phase 0 (`SCHEMAS_READ_TOKEN`, `HELM_CHARTS_TOKEN`). Do not create the tokens, and do not put token values in git. Link the GHCR package to the repository so `packages: write` can push.
-9. The service caller has one job, **`ci`**, calling `service.yml` with `secrets: inherit`. Do not copy image jobs or the promote script into the service repo. `service.yml` reads the image digests. The preview caller job id stays **`preview`**.
+9. The service caller has one job, **`ci`**, calling `service.yml` and passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Semgrep blocks `secrets: inherit`. Do not copy image jobs or the promote script into the service repo. `service.yml` reads the image digests. The preview caller job id stays **`preview`**.
 10. Helm values use an **image digest**. `image.yml` also pushes `:latest`; nothing in values may reference it.
 11. **One process per Deployment.** A Celery worker is not the API chart. Scheduler charts stay out of scope (RULE-GLOBAL-SCHEDULER).
 12. Do not add this image to `tools/sync_companion_digests.py` `PAIRS` unless other previews run it as a companion. A missing companion file makes every auth and platform promote fail.
@@ -163,7 +163,7 @@ Clone `ci-workflows` when it is not next to the service repo. When the clone exi
 
 `service.yml` calls the test, architecture, security, SonarQube, image, and promote workflows from that same commit. Do not pin those workflows again in the service repo.
 
-The caller grants this permissions block and passes `secrets: inherit`. `service.yml` maps `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN`. GitHub keeps the intersection of the caller permissions and the called workflow. Missing `id-token: write` makes the sign step fail after a successful push. Missing `pull-requests: write` makes the SonarQube comment fail after a successful scan.
+The caller grants this permissions block and passes `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. `service.yml` maps those secrets into the nested workflows. Semgrep blocks `secrets: inherit` on the caller. GitHub keeps the intersection of the caller permissions and the called workflow. Missing `id-token: write` makes the sign step fail after a successful push. Missing `pull-requests: write` makes the SonarQube comment fail after a successful scan.
 
 ```yaml
 permissions:
@@ -176,7 +176,10 @@ permissions:
 jobs:
   ci:
     uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/service.yml@ci-v1.0.25
-    secrets: inherit
+    secrets:
+      SCHEMAS_READ_TOKEN: ${{ secrets.SCHEMAS_READ_TOKEN }}
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      HELM_CHARTS_TOKEN: ${{ secrets.HELM_CHARTS_TOKEN }}
     with:
       coverage_source: app
       backend_image_name: your-service
