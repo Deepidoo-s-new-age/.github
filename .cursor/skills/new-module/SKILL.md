@@ -403,7 +403,7 @@ restent la suite optionnelle.
 - [ ] Enregistrer scopes / module identity dans `auth-service`
 - [ ] Implémenter le backend selon `docs/technical-design.md`
 - [ ] Implémenter `frontend-web/` si retenu
-- [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9)
+- [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9), avec le même `argocdSyncWave: "3"` en preview, preproduction et production
 - [ ] Intégration `play` si elle a été validée
 
 ## Anti-patterns

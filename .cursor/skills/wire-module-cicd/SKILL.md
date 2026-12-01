@@ -53,6 +53,7 @@ Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is
     - **`ci-workflows`** — `https://github.com/Deepidoo-s-new-age/ci-workflows.git`, before reading `README.md`, `examples/`, or a reusable workflow.
     - **`helm-charts`** — `https://github.com/Deepidoo-s-new-age/helm-charts.git`, before creating or editing a chart, values file, helmfile release, or Argo app.
 14. Do not set `sonar: true` unless `sonar-project.properties` is at the repository root in that same commit. Copying the flag from another service does not create the file. The scan runs `test -f sonar-project.properties` at the root and fails the job when the file is absent. Write the file in that commit, or leave `sonar` unset.
+15. `argocdSyncWave` is `"3"` on backend and frontend values in preview, preproduction, and production. Migrate stays wave 1. When seed is enabled, auth-service uses `seed.syncWave: "3"` and platform-api uses `"2"`. The chart default is wave 0. A wave 0 Deployment must be Ready before the migrate Sync hook runs, so a missing schema crash-loops the pod and the migration never starts.
 
 ## Existing repository
 
@@ -291,10 +292,11 @@ Clone `helm-charts` when it is not next to the service repo. When the clone exis
    - `env` + **`DEEPILOT_*`** endpoints (`tempo`, `loki`, `prometheus` in namespace)
    - `ingress.host`, `probes.path: /health`
    - `migrate` / `seed` blocks when the image contains Alembic / seed commands
+   - `argocdSyncWave: "3"` in preview, preproduction, and production, on the backend and the frontend. Migrate stays at the chart default, wave 1. Copy `seed.syncWave` from the matching preview file: `"3"` for auth-service, `"2"` for platform-api. Production keeps `seed.enabled: false`.
 
 2. **`environments/{preproduction,production}/helmfile.yaml`** — add migrate + backend (+ frontend) releases with `needs` on postgres/redis/telemetry like existing services.
 
-3. **`argocd/apps/applications.yaml`** — `preproduction-<service>` and `production-<service>` Applications (multi-source: backend, optional job seed, optional frontend, `ref: values`). Set **sync-wave** after `platform-api` when the module seeds data that others depend on (see comments on `preproduction-auth-service`).
+3. **`argocd/apps/applications.yaml`** — `preproduction-<service>` and `production-<service>` Applications (multi-source: backend, optional job seed, optional frontend, `ref: values`). Set the **Application** sync-wave after `platform-api` when the module seeds data that others depend on (see comments on `preproduction-auth-service`). That annotation orders Applications. `argocdSyncWave` in the values orders the Deployment against the migrate and seed hooks inside one Application.
 
 4. **`helm-charts/.github/workflows/promote-production.yml`** — add checkbox + service list entry when the module reaches production.
 
