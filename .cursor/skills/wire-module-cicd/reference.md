@@ -120,7 +120,7 @@ DEEPILOT_PROMETHEUS_ENDPOINT: http://prometheus:9090/api/v1/otlp
 
 Application sync wave **2** (after `platform-api` wave **1**). That orders this Application against the others.
 
-Inside the values, preview, preproduction, and production set `argocdSyncWave: "3"` on the backend and the frontend. The migrate hook stays wave 1. auth-service seed is wave 3, so the hook finishes before the Deployment in that same wave. platform-api seed is wave 2, before the Deployment. Production leaves `seed.enabled: false`. A missing `argocdSyncWave` is wave 0, and the Deployment then blocks the migrate hook.
+Inside the values, preview, preproduction, and production set `argocdSyncWave: "3"` on every backend, worker, and frontend. The migrate hook stays wave 1. Seed stays wave 2, so it finishes before the Deployment. Production leaves `seed.enabled: false`. A missing `argocdSyncWave` is wave 0, and the Deployment then blocks the migrate hook.
 
 ---
 
@@ -192,7 +192,7 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] docs/module.yaml + openapi.json + architecture-baseline.txt
 - [ ] Asked the user to create both repository secrets: `SCHEMAS_READ_TOKEN` (classic PAT, `repo` + `read:packages`) and `HELM_CHARTS_TOKEN` (fine-grained, `helm-charts` only)
 - [ ] Promote job uses `HELM_CHARTS_TOKEN`
-- [ ] helm-charts values (preprod/prod/preview) set `argocdSyncWave: "3"`; migrate stays wave 1; seed wave matches preview (auth `"3"`, platform-api `"2"`)
+- [ ] helm-charts values (preprod/prod/preview) set `argocdSyncWave: "3"` on every workload; migrate stays wave 1; seed stays wave 2
 - [ ] helmfile + Argo Application
 - [ ] prometheus externalProbes + server-errors rule
 - [ ] preview.yml + ApplicationSet (if applicable)
