@@ -53,7 +53,7 @@ Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is
     - **`ci-workflows`** — `https://github.com/Deepidoo-s-new-age/ci-workflows.git`, before reading `README.md`, `examples/`, or a reusable workflow.
     - **`helm-charts`** — `https://github.com/Deepidoo-s-new-age/helm-charts.git`, before creating or editing a chart, values file, helmfile release, or Argo app.
 14. Do not set `sonar: true` unless `sonar-project.properties` is at the repository root in that same commit. Copying the flag from another service does not create the file. The scan runs `test -f sonar-project.properties` at the root and fails the job when the file is absent. Write the file in that commit, or leave `sonar` unset.
-15. `argocdSyncWave` is `"3"` on every backend, worker, and frontend in preview, preproduction, and production. Migrate stays wave 1. Seed stays wave 2, including auth-service. The chart default for a Deployment is wave 0. A wave 0 Deployment must be Ready before the migrate Sync hook runs, so a missing schema crash-loops the pod and the migration never starts.
+15. Inside one Application the order is fixed: migrate hook wave **1**, seed hook wave **2**, then every workload wave **3** (backend, worker, frontend). `charts/job` defaults are 1 and 2. `charts/backend` and `charts/frontend` default `argocdSyncWave` to `"3"`. Repeat those three numbers in preview, preproduction, and production. Do not put the Deployment on wave 0, 1, or 2, and do not put seed on wave 3. A Deployment that is not after the hooks must be Ready before they run, so a missing schema crash-loops the pod and the migration never starts. Postgres and Redis stay wave 0 in their own charts.
 
 ## Existing repository
 
@@ -68,6 +68,7 @@ Do this before phase 1 when the repo already has code and is not on this plan:
 7. Copy migrate and seed blocks only when the image contains those commands.
 8. A new preview needs the repo in `PREVIEW_REPOS`, the sweeper ConfigMap (re-embed `tools/preview_sweeper.py`), an ApplicationSet, and a quota check. Foundations at companion digests; this service at `head_sha`.
 9. If the old caller has a sonar job, run `test -f sonar-project.properties` at the repository root before keeping `sonar: true`. Create that file in the same commit when it is missing. Do not enable the flag alone.
+10. When writing Helm values, keep migrate at wave 1, seed at wave 2, and the workload at wave 3 in preview, preproduction, and production. Render the backend chart and the job chart and check the annotations before opening the pull request.
 
 ## Workflow
 
@@ -292,7 +293,7 @@ Clone `helm-charts` when it is not next to the service repo. When the clone exis
    - `env` + **`DEEPILOT_*`** endpoints (`tempo`, `loki`, `prometheus` in namespace)
    - `ingress.host`, `probes.path: /health`
    - `migrate` / `seed` blocks when the image contains Alembic / seed commands
-   - `argocdSyncWave: "3"` in preview, preproduction, and production, on the backend, the worker, and the frontend. Migrate stays at the chart default, wave 1. `seed.syncWave` stays `"2"`. Production keeps `seed.enabled: false`.
+   - `argocdSyncWave: "3"` in preview, preproduction, and production, on the backend, the worker, and the frontend. Leave `migrate.syncWave` at `"1"` and `seed.syncWave` at `"2"`. Production keeps `seed.enabled: false`. The rendered order is migrate, then seed, then the Deployment.
 
 2. **`environments/{preproduction,production}/helmfile.yaml`** — add migrate + backend (+ frontend) releases with `needs` on postgres/redis/telemetry like existing services.
 
