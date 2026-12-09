@@ -43,7 +43,7 @@ Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is
 4. **`deepidoo-contracts`** git tag is the tag on `auth-service` `main` today (`v0.2.0`). Do not copy `v0.1.0` from old progress notes.
 5. **`docs/module.yaml`** filled for business modules; architecture job compares routes. If `design_mode: frontend_only`, stop. Do not add backend, images, or Helm until the user clears that flag.
 6. **No secrets in git** — inert placeholders in values; real JWT via `runtime-env` in prod.
-7. **Deployments only in `helm-charts`** — service repos push images + open digest PRs, never `kubectl`. Delete a repo-local `docker-compose.yml` and any Helm chart inside the module repo once `.github/local` and `helm-charts` own them.
+7. **Deployments only in `helm-charts`** — service repos push images + open digest PRs, never `kubectl`. Delete a repo-local `docker-compose.yml` and any Helm chart inside the module repo once `helm-charts` owns them (`local/` for Docker Compose, `environments/` for the cluster).
 8. Ask the user to create both module repository secrets in phase 0 (`SCHEMAS_READ_TOKEN`, `HELM_CHARTS_TOKEN`). Do not create the tokens, and do not put token values in git. Link the GHCR package to the repository so `packages: write` can push.
 9. The service caller has one job, **`ci`**, calling `service.yml` and passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Semgrep blocks `secrets: inherit`. Do not copy image jobs or the promote script into the service repo. `service.yml` reads the image digests. The preview caller job id stays **`preview`**.
 10. Helm values use an **image digest**. `image.yml` also pushes `:latest`; nothing in values may reference it.
@@ -319,7 +319,7 @@ Run `helm-charts` CI locally if possible: helmfile render / kubeconform per repo
 
 4. **Grafana** — dashboards `service.json`, `errors.json`, `uptime.json` use label `service_name`; new services appear automatically once metrics flow. No JSON edit unless custom panels are required.
 
-5. **Local parity** — `.github/local/otel/` dashboards and `prometheus.yml` probes: add probe + compose env for `DEEPILOT_*` when using **`add-compose-service`**.
+5. **Local parity** — `helm-charts/local/otel/` dashboards and `prometheus.yml` probes: add probe + compose env for `DEEPILOT_*` when using **`add-compose-service`**.
 
 ---
 
@@ -341,7 +341,7 @@ Document in `helm-charts/docs/previews.md` when behavior differs.
 
 ## Phase 10 — Local stack (optional)
 
-Run **`add-compose-service`** to add API/UI to `.github/local/docker-compose.yml`, `repos.tsv`, `dev-*.yml` overlay, Traefik host, `DEEPILOT_*` in compose env.
+Run **`add-compose-service`** to add API/UI to `helm-charts/local/docker-compose.yml`, `repos.tsv`, `dev-*.yml` overlay, Traefik host, `DEEPILOT_*` in compose env.
 
 ---
 
@@ -350,7 +350,7 @@ Run **`add-compose-service`** to add API/UI to `.github/local/docker-compose.yml
 - **`CODEOWNERS`** — e.g. `* @Deepidoo-s-new-age/devs`
 - **`renovate.json`** — narrow bumps (auth only enables `deepidoo-contracts` + deesplay)
 - Remove legacy **`docker.yml`** / duplicate CI if present
-- **No repo-local `docker-compose.yml`** once the service is in `helm-charts` and `.github/local` (local = workspace compose + `overlays/dev-*.yml` only)
+- **No repo-local `docker-compose.yml`** once the service is in `helm-charts` (local = `local/docker-compose.yml` + `overlays/dev-*.yml` only)
 - README: link to deploying docs and required secrets
 
 ---

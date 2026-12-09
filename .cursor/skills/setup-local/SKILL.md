@@ -1,7 +1,7 @@
 ---
 name: setup-local
 description: >-
-  Bootstrap the New Age local workspace after cloning (.github siblings, Docker
+  Bootstrap the New Age local workspace after cloning (helm-charts siblings, Docker
   Compose profiles, Traefik hosts, ACL grant, DEV overlays). Reports outdated
   local checkouts (auth-service, platform-api, …) without auto git pull. Use when
   setting up New Age locally, onboarding, /setup-local, make setup, or when a
@@ -12,10 +12,10 @@ disable-model-invocation: true
 # Setup local (New Age)
 
 Orchestrer le **premier setup** (ou un diagnostic) du workspace multi-repos
-autour de `.github/`. Les commandes canoniques sont dans le **Makefile** —
-ne pas inventer d’autres scripts.
+autour de `helm-charts/`. Les commandes canoniques sont dans le **Makefile**
+de ce dépôt — ne pas inventer d’autres scripts.
 
-Doc humaine : `local/README.md`.
+Doc humaine : `helm-charts/local/README.md`.
 
 ## Règles dures
 
@@ -26,7 +26,7 @@ Doc humaine : `local/README.md`.
    `make repos-check`.
 3. `make clone` ne clone que les dossiers **absents** ; un checkout existant
    périmé reste périmé jusqu’à action manuelle de l’utilisateur.
-4. Travailler depuis le dossier `.github/` (`cd …/new-age/.github`).
+4. Travailler depuis le dossier `helm-charts/` (`cd …/helm-charts`).
 
 ## Workflow
 
@@ -46,17 +46,17 @@ Doc humaine : `local/README.md`.
 Vérifier rapidement (et arrêter avec un message clair si KO) :
 
 - Docker Desktop (ou engine) joignable : `docker info`
-- SSH GitHub OK pour les URLs `git@github.com:…` de `local/repos.tsv`
-- Workspace = parent de `.github/` (`make print-root`)
+- SSH GitHub OK pour les URLs `git@github.com:…` de `helm-charts/local/repos.tsv`
+- Workspace = parent de `helm-charts/` (`make print-root`)
 
-Si l’utilisateur n’a cloné que `.github`, c’est normal : `make clone` tire les siblings.
+Si l’utilisateur n’a cloné que `helm-charts`, c’est normal : `make clone` tire les siblings.
 
 ---
 
 ## Phase 1 — Clone + outdated (obligatoire)
 
 ```bash
-cd .github
+cd helm-charts
 make clone
 make repos-check
 ```
@@ -134,10 +134,10 @@ cd ../auth-service/backend
 docker restart na-auth-api
 ```
 
-Le script lit `.github/local/.env` (ACL `localhost:5435`). Puis **re-login**.
+Le script lit `helm-charts/local/.env` (ACL `localhost:5435`). Puis **re-login**.
 
 Migration platform si besoin : `docker exec -it na-platform-api uv run alembic upgrade head`
-(voir `local/README.md` — Premier jour).
+(voir `helm-charts/local/README.md` — Premier jour).
 
 ---
 
@@ -159,4 +159,4 @@ Réponse courte à l’utilisateur :
 - Ne pas confondre image **GHCR** (fixe) et checkout **DEV** (local) :
   `make stack` / `make service SERVICE=…`.
 - Ne pas documenter l’ancien Postgres auth `:5433` comme défaut New Age :
-  stack `.github` → ACL `:5435` / db `new_age`.
+  stack `helm-charts` → ACL `:5435` / db `new_age`.

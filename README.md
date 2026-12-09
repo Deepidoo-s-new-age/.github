@@ -6,9 +6,10 @@ La page d’accueil visible sur l’org est [`profile/README.md`](profile/README
 
 ## Setup local (workspace)
 
-Depuis ce dépôt (`.github/`) :
+Le stack Docker (Compose, overlays DEV, Traefik, Make) est dans **`helm-charts`**, avec la préproduction et la production.
 
 ```bash
+cd ../helm-charts
 make help                                                 # catalogue Make
 make setup                                                # clone + infra
 make hosts-print                                          # ou make hosts-install
@@ -16,10 +17,7 @@ make up PROFILES="infra otel auth platform" DEV="auth platform"
 make stack                                                # containers + URLs Traefik
 ```
 
-Détail : [local/README.md](local/README.md) — [commandes Make](local/README.md#commandes-make),
-profiles (`infra` / `otel` / `auth` / `platform`), overlays GHCR / `Dockerfile.dev`,
-[premier jour](local/README.md#premier-jour-user-de-test--migration-platform) (ACL user + Alembic),
-[BDD platform (transition)](local/README.md#bdd-platform-api-transition).
+Détail : [helm-charts/local/README.md](../helm-charts/local/README.md).
 
 Skill agent : `/setup-local`. Ajouter une app au compose : `/add-compose-service`.
 
@@ -27,7 +25,7 @@ Skill agent : `/setup-local`. Ajouter une app au compose : `/add-compose-service
 
 | Document | Contenu |
 |---|---|
-| [local/README.md](local/README.md) | Clone workspace + Postgres/Redis New Age (Make) |
+| [helm-charts/local/README.md](../helm-charts/local/README.md) | Clone workspace + Postgres/Redis New Age (Make) |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Contexte global : fondations, flux d’authentification, arborescences, diagrammes |
 | [docs/TEAM-RULES.md](docs/TEAM-RULES.md) | Règles d’équipe — une seule ref : [`docs/rules/*.mdc`](docs/rules/) |
 | [docs/RULES-CATALOG.md](docs/RULES-CATALOG.md) | Catalogue : contenu, mode d’application et portée de chaque règle |
@@ -42,7 +40,7 @@ Workflows agents (Cursor). Détail : [`.cursor/skills/README.md`](.cursor/skills
 | Skill | Déclencheur | Quand l’utiliser |
 |---|---|---|
 | [setup-local](.cursor/skills/setup-local/SKILL.md) | `/setup-local` | Bootstrap workspace local (clone, hosts, Compose, ACL) |
-| [add-compose-service](.cursor/skills/add-compose-service/SKILL.md) | `/add-compose-service` | Ajouter un service au stack `local/` |
+| [add-compose-service](.cursor/skills/add-compose-service/SKILL.md) | `/add-compose-service` | Ajouter un service au stack `helm-charts/local/` |
 | [new-module](.cursor/skills/new-module/SKILL.md) | `/new-module` | Nouveau **module métier New Age** → contrat, squelette et callers CI/CD |
 | [new-project](.cursor/skills/new-project/SKILL.md) | `/new-project` | Projet **autonome** hors New Age (redirige vers `new-module` si New Age) |
 | [update-module-contract](.cursor/skills/update-module-contract/SKILL.md) | `/update-module-contract` | MAJ `docs/module.yaml` après changement de surface |
