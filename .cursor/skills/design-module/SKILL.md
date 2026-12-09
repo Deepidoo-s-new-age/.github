@@ -11,7 +11,7 @@ disable-model-invocation: true
 # Design Module (New Age — frontend only)
 
 Créer un **module New Age en mode design** : comprendre le besoin et l’UX, puis
-générer **uniquement le frontend** (`frontend-web/`).
+générer **uniquement le frontend** (`frontend/`).
 
 Le backend, les scopes, Helm et les fondations New Age sont **hors périmètre**.
 Le flag `design_mode: frontend_only` dans `docs/module.yaml` active la règle
@@ -19,12 +19,23 @@ globale **RULE-GLOBAL-DESIGN-MODE** pour toutes les conversations suivantes.
 
 Pour un module full-stack dès le départ → **`/new-module`**.
 
+## Squelette figé (2026-12-09)
+
+Le front généré ici suit [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Pas de backend dans cette skill.
+
+- Dossier `frontend/` uniquement. Shell `src/layouts/AppShell.vue`, home `src/views/HomeView.vue`, thème `src/assets/theme.css`.
+- npm, Node `>=22`, `@deepidoo-s-new-age/deesplay@1.1.0`, vue ^3.5.28, vue-router ^5.0.4, pinia ^3.0.4, vuetify ^3.11.8, vite ^7.3.1, typescript ^5.9.3.
+- Chaque app appelle `setupDeesplay` (`@deepidoo-s-new-age/deesplay/plugins`). TanStack Query est requis pour un module neuf.
+- Identifiants camelCase. DTO JSON snake_case mappés vers des classes camelCase. Anglais américain.
+- Deesplay seul. Vitamin (`@vtmn-play`) est réservé à deepipush.
+- `design_mode: frontend_only`.
+
 ## Principes
 
 - Langage métier + design d’abord. Pas de tables, routes HTTP, scopes ou SQL.
 - Poser seulement les questions utiles (usage + intention visuelle).
 - Inspecter **`deesplay`** (primitives `Deepi*`) et, si utile, un
-  `frontend-web/` de module existant **explicitement cité**.
+  `frontend/` de module existant **explicitement cité**.
 - Ne pas inspecter en profondeur `contracts` / `auth-service` / `platform-api`
   (réservé à `/new-module`).
 - Ne jamais écrire de fichiers avant validation de la synthèse.
@@ -35,7 +46,7 @@ Pour un module full-stack dès le départ → **`/new-module`**.
 
 | Livrable | Rôle |
 |---|---|
-| `frontend-web/` | Structure UI minimale (vues / routes), sans logique métier réelle |
+| `frontend/` | Structure UI minimale (vues / routes), sans logique métier réelle |
 | `docs/module.yaml` | Contrat avec **`design_mode: frontend_only`** + routes UI |
 | `docs/ux-design.md` | Parcours, écrans, états, composants, décisions design |
 | `README.md` | Objectif, acteurs, comment itérer en design mode |
@@ -103,8 +114,8 @@ Ne pas demander : stack backend, scopes, schéma BDD, endpoints.
 ## Phase 3 — Inspection design system (légère)
 
 1. **`deesplay`** — primitives `Deepi*` réutilisables (ne pas inventer une lib parallèle).
-2. Un **`frontend-web/`** d’un module **nommé dans le prompt** — patterns de routes / layout.
-3. **RULE-GLOBAL-MODULE-LAYOUT** — référence `deepivoice/frontend-web` (AppShell + `HomeView` `.stage`).
+2. Un **`frontend/`** d’un module **nommé dans le prompt** — patterns de routes / layout.
+3. **RULE-GLOBAL-MODULE-LAYOUT** — référence `deepivoice/frontend` (AppShell + `HomeView` `.stage`).
 4. Ne pas scanner tous les modules « au cas où ».
 
 ---
@@ -135,7 +146,7 @@ Produire une recommandation :
 - `frontend_only` (RULE-GLOBAL-DESIGN-MODE)
 
 ### Génération proposée
-- frontend-web/ (structure minimale)
+- frontend/ (structure minimale)
 - docs/module.yaml (design_mode: frontend_only)
 - docs/ux-design.md
 - README.md
@@ -163,8 +174,11 @@ Après validation seulement.
 ├── docs/
 │   ├── module.yaml
 │   └── ux-design.md
-├── frontend-web/
-│   └── … (structure minimale Vue/TS alignée stack New Age)
+├── frontend/
+│   └── src/
+│       ├── layouts/AppShell.vue
+│       ├── views/HomeView.vue
+│       └── assets/theme.css
 └── README.md
 ```
 
@@ -198,7 +212,7 @@ composants Deepi*, décisions ouvertes, critères de « design done ».
 - README : comment ouvrir le front, rappel `design_mode: frontend_only`, lien
   vers `ux-design.md` et sortie de mode (null + `/new-module`).
 - `module-boundary.mdc` (`alwaysApply: true`) : objectif produit, chemin
-  `frontend-web/`, **rappel** que `design_mode` dans `docs/module.yaml` gouverne
+  `frontend/`, **rappel** que `design_mode` dans `docs/module.yaml` gouverne
   le focus front (ne pas dupliquer toute la règle org).
 
 ---

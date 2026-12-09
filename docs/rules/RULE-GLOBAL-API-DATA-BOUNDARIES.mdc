@@ -1,5 +1,5 @@
 ---
-description: API contracts and data boundaries — /v1, layers, DTOs, pagination.
+description: API contracts and data boundaries — /api/v1, layers, DTOs, pagination.
 globs: **/*.{py,ts,tsx,vue,js,mjs,mts}
 alwaysApply: false
 ---
@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## Rule
 
-- APIs are versioned under `/v1` in New Age. Keep legacy `/api/v4` integration explicit while `play` migrates.
+- APIs are versioned under `/api/v1` in New Age. JSON DTO fields stay snake_case. TypeScript maps them to camelCase classes. Property names are American English. Keep legacy `/api/v4` integration explicit while `play` migrates.
 - Route handlers validate transport input and delegate business logic; they do not contain SQL or cross-service orchestration.
 - Use `api → services → repositories`; outbound HTTP belongs in `clients`.
 - Repositories are the only layer that queries owned persistence.

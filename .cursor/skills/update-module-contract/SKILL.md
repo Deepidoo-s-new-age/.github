@@ -12,6 +12,15 @@ disable-model-invocation: true
 Mettre à jour `{module-repo}/docs/module.yaml` **dans le même changement** qu'une
 évolution de surface (route, droit, dépendance, donnée).
 
+## Squelette figé (2026-12-09)
+
+Détail : [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
+
+- `route_prefix` vaut `/api/v1`. Un groupe `prefix: /health` décrit `GET /api/v1/health`.
+- L'UI est `frontend/`. Il n'y a pas de `frontend-web/`.
+- `shared_contracts` vaut `deepidoo-contracts`.
+- `design_mode` reste explicite.
+
 ## Quand l'utiliser
 
 - Nouvelle route UI ou groupe API

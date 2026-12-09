@@ -6,9 +6,9 @@ Canonical implementations: **`auth-service`** (profile A), **`platform-api`** (p
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.25`, passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Inputs: `sonar`, `frontend_app`, `frontend_working_directory: frontend`, `frontend_clone_deesplay`, `frontend_mount_secret: false`, `promote_service_id: auth-service`, `sync_companions: true` |
+| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.26`, passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Inputs: `sonar`, `frontend_app`, `frontend_clone_deesplay`, `frontend_mount_secret: false`, `promote_service_id: auth-service`, `sync_companions: true`. The UI directory and the health path are the workflow defaults (`frontend`, `/api/v1/health`). |
 | `sonar-project.properties` | Repository root. `projectKey` `auth-service`. Sources `backend/app,frontend/src`. Coverage `backend/coverage.xml`. `sonar` `working_directory` is `backend` |
-| `.github/workflows/preview.yml` | Thin caller → `ci-workflows` `preview.yml` (`ci-v1.0.25`). The label guard lives in the reusable workflow |
+| `.github/workflows/preview.yml` | Thin caller → `ci-workflows` `preview.yml` (`ci-v1.0.26`). The label guard lives in the reusable workflow |
 | `backend/pyproject.toml` | `deepilot`, contracts git pin, ruff, import-linter |
 | `backend/uv.lock` | Frozen deps |
 | `backend/coverage-baseline.txt` | Coverage ratchet floor |
@@ -49,7 +49,7 @@ Branch: `promote/auth-service`.
 
 | Path | Notes |
 |---|---|
-| `.github/workflows/ci.yml` | `service.yml` `@ci-v1.0.25`. `working_directory: .`, `sonar: true`, no frontend inputs, `promote_service_id: platform-api-backend`, `sync_companions: true` |
+| `.github/workflows/ci.yml` | `service.yml` `@ci-v1.0.26`. `working_directory: .`, `sonar: true`, no frontend inputs, `promote_service_id: platform-api-backend`, `sync_companions: true` |
 | `sonar-project.properties` | Repository root. `projectKey` `platform-api`. Sources `app`. Coverage `coverage.xml` |
 | `app/main.py` | Same deepilot pattern |
 | `Dockerfile` | Context repo root; same Python base and `uv` uninstall as auth-service |
@@ -64,12 +64,12 @@ Clone `https://github.com/Deepidoo-s-new-age/ci-workflows.git` beside the servic
 
 | Caller | Tag |
 |---|---|
-| `service.yml`, `preview.yml` | `ci-v1.0.25` |
+| `service.yml`, `preview.yml` | `ci-v1.0.26` |
 | Direct `image.yml`, `vue-image.yml` | `ci-v1.0.21` |
 | Direct `sonarqube.yml` | `ci-v1.0.24` |
-| Libraries and every other direct call | `ci-v1.0.14` |
+| Libraries (`python-package.yml`, `python-release.yml`, `js-package.yml`) | `ci-v1.0.25` |
 
-`service.yml` at `ci-v1.0.25` includes the image supply chain (Trivy on fixed HIGH/CRITICAL, syft, cosign). The service caller grants `id-token: write` on the workflow permissions block. Do not pin `ci-v1.0.15`–`ci-v1.0.20` on a direct image call: those tags either resolve the composite action in the caller repository or download syft/Trivy releases that 404.
+`service.yml` at `ci-v1.0.26` includes the image supply chain (Trivy on fixed HIGH/CRITICAL, syft, cosign). The service caller grants `id-token: write` on the workflow permissions block. Do not pin `ci-v1.0.15`–`ci-v1.0.20` on a direct image call: those tags either resolve the composite action in the caller repository or download syft/Trivy releases that 404.
 
 Examples to copy:
 
@@ -175,17 +175,17 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 
 ```markdown
 ### CI/CD wiring
-- [ ] service CI pins `service.yml@ci-v1.0.25` and passes `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name
-- [ ] preview pins `preview.yml@ci-v1.0.25` and does not copy the label `if`
+- [ ] service CI pins `service.yml@ci-v1.0.26` and passes `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name
+- [ ] preview pins `preview.yml@ci-v1.0.26` and does not copy the label `if`
 - [ ] `sonar-project.properties` is committed at the repository root in the same change as `sonar: true`; the flag is omitted when the file is absent. SonarQube is not a merge gate
 - [ ] coverage path matches `working_directory` (`backend/coverage.xml` or `coverage.xml`)
 - [ ] workflow permissions include `id-token: write` and `pull-requests: write`; Dockerfile upgrades OS packages and does not leave `uv` installed
 - [ ] `design_mode` is not `frontend_only`
-- [ ] deepilot git tag `v0.1.7` (or newer) + install() in main
-- [ ] `deepidoo-contracts` git tag matches `auth-service` (`v0.2.0` on 16 Nov 2026)
+- [ ] deepilot git tag `v0.2.0` (or newer) + install() in main
+- [ ] `deepidoo-contracts` git tag `v0.4.0` (same tag as `auth-service` and `platform-api`)
 - [ ] one caller job `ci`; Dockerfile path matches `backend_context` or `working_directory`
 - [ ] `promote_service_id` is set; `sync_companions` only for companion `PAIRS`
-- [ ] frontend: `frontend_clone_deesplay` when the Dockerfile uses `file:` deesplay; `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
+- [ ] frontend directory is `frontend` and depends on `@deepidoo-s-new-age/deesplay@1.1.0` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
 - [ ] values use digests, never `:latest`
 - [ ] companion `PAIRS` updated only when other previews run this image
 - [ ] coverage-baseline.txt

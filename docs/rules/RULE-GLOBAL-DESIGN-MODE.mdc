@@ -14,7 +14,7 @@ Before editing a New Age **business module**, read that module's `docs/module.ya
 
 The module is in **UI/UX design** phase. Apply all of the following:
 
-- Work **only** on `frontend-web/` (and design docs under `docs/`, e.g. `ux-design.md`).
+- Work **only** on `frontend/` (and design docs under `docs/`, e.g. `ux-design.md`).
 - Allowed: Vue/TS screens, routes, layout, Deesplay/`Deepi*` usage, mock data,
   client stubs, visual polish, accessibility, i18n strings, UX copy.
 - **Forbidden without an explicit user request to leave design mode**:

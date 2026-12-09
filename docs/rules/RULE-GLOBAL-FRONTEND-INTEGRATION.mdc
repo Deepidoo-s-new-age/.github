@@ -12,7 +12,7 @@ alwaysApply: false
 - Keep dependency direction `play` → `playdoo` → `deesplay`; never reverse it.
 - `play` contains only host/bootstrap, brands and explicitly approved host experiments.
 - `deesplay` contains reusable `Deepi*` UI primitives only: no routes, stores, auth or API clients.
-- A module's `frontend-web/` is that module's own production client, intended for end customers. Change whatever is needed to make it production-grade.
+- A module's `frontend/` is that module's own production client, intended for end customers. Change whatever is needed to make it production-grade.
 - `play` → `playdoo` scopes the `play` client only. A module frontend is not required to live in `playdoo`.
 - One feature declares its routes in `features/{feature}/routes.ts` and registers them in `features/main.router.ts`.
 - Route metadata keeps licences, organisation flags and future required scopes as separate fields.

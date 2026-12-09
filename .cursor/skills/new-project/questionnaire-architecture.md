@@ -20,7 +20,7 @@ standard :
 |---|---|---|
 | API backend | `backend/` | Toujours sauf extension sans API |
 | Player | `frontend/` | Affichage embarqué, écrans dédiés, widgets iframe |
-| Backoffice web | `frontend-web/` | Administration, gestion, configuration |
+| Backoffice web | `frontend/` | Administration, gestion, configuration |
 | App mobile | `mobile-app/` | Usage mobile terrain, iOS / Android |
 
 ---
@@ -40,7 +40,7 @@ Pour chaque option, **Oui / Non** puis justification métier :
 | Front | Retenu ? | Rôle métier | Profils concernés |
 |---|---|---|---|
 | Player (`frontend/`) | | | |
-| Backoffice web (`frontend-web/`) | | | |
+| Backoffice web (`frontend/`) | | | |
 | App mobile (`mobile-app/`) | | | |
 
 Cas fréquents :
@@ -92,7 +92,7 @@ Avant validation, présenter :
 **Arborescence cible :**
 - backend/
 - frontend/        (si player)
-- frontend-web/    (si web)
+- frontend/    (si web)
 - mobile-app/      (si mobile)
 ```
 

@@ -18,11 +18,11 @@ behavior, Helm, or cross-module cron/interval jobs.
 
 | Concern | Owner |
 |---------|--------|
-| CRUD plannings (interval, periodic/crontab, one_time) | **scheduler** API `GET/POST /scheduler`, `GET/PUT/DELETE /scheduler/{schedule_name}` |
+| CRUD plannings (interval, periodic/crontab, one_time) | **scheduler** API `GET/POST /api/v1/scheduler`, `GET/PUT/DELETE /api/v1/scheduler/{schedule_name}` |
 | Persisted Beat schedules | **scheduler** PostgreSQL (`sqlalchemy-celery-beat` tables) |
 | Single **Celery Beat** process publishing at due time | **scheduler** deployment |
 | **Redis broker** (db 0 by convention in docs) | **scheduler** infra (shared URL for Beat + workers) |
-| Admin UI for plannings | **scheduler** `frontend/` (operator tool — not a product module shell) |
+| Admin UI for plannings | **scheduler** `frontend/` (same folder as every service UI). Deesplay only. |
 
 ### What scheduler does not own
 

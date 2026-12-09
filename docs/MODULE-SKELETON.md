@@ -1,0 +1,152 @@
+# Service skeleton
+
+Frozen on 9 Dec 2026, revised the same day. This file is the standard.
+`/new-module`, `/design-module`, `/update-module-contract`, `/review-module`,
+`/wire-module-cicd`, `/add-compose-service`, `/propose-pr`, `/pr-automation`,
+`/setup-local`, `/new-project`, `/develop-feature`, and `/fix-issue` carry
+the same decisions. If a skill disagrees with this file, this file wins and
+the skill is updated in the same change.
+
+## Folders
+
+A deployable service has exactly two code roots:
+
+```text
+{service}/
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── clients/
+│   │   ├── core/
+│   │   ├── db/
+│   │   ├── models/
+│   │   ├── repositories/
+│   │   ├── schemas/
+│   │   └── services/
+│   ├── tests/
+│   ├── alembic/
+│   ├── Dockerfile
+│   ├── pyproject.toml
+│   └── uv.lock
+└── frontend/          # omit when the service has no UI
+    └── src/
+        ├── layouts/AppShell.vue
+        ├── views/HomeView.vue
+        ├── assets/theme.css
+        ├── api/
+        └── router/
+```
+
+`frontend-web/` is not a folder name. `src/<service>/` is not a service
+layout. `platform-api` lives under `backend/` the same way. `scheduler`
+lives under `backend/` and `frontend/` the same way.
+
+Libraries are not services. `deepidoo-contracts` and `deepilot` stay
+`src/<package>`. `deesplay` stays `packages/deesplay`.
+
+`design_mode` is explicit: `null` or `frontend_only`.
+
+Helm, charts, and Compose live in `helm-charts`.
+
+## HTTP
+
+`current_state.backend.route_prefix` is `/api/v1`. Every business router is
+mounted under that prefix. The liveness route is `GET /api/v1/health`.
+The CI probe default is `GET /api/v1/health`. Helm HTTP probes use that
+path.
+
+The architecture check joins `route_prefix` to each `route_groups[].prefix`.
+A group written `prefix: /health` is therefore `/api/v1/health`.
+
+## Pins
+
+| What | Value |
+|---|---|
+| Python | `>=3.12` |
+| Build | hatchling |
+| FastAPI | `>=0.141.1` |
+| Alembic | `>=1.20`, directory `alembic/` |
+| SQLAlchemy | `>=2.0.51` |
+| asyncpg | `>=0.31.0` when the service uses async Postgres |
+| Redis | `>=8.0.1` in every repo that depends on Redis |
+| uvicorn | `>=0.30` |
+| pytest | `>=9` and pytest-asyncio `>=0.24` |
+| ruff | `>=0.15`, line-length 100, select `E,F,I,UP,B,SIM`, target `py312` |
+| deepidoo-contracts | git tag `v0.4.0`, extra `auth,fastapi,httpx` when the service needs them |
+| deepilot | git tag `v0.2.0` |
+| Deesplay | `@deepidoo-s-new-age/deesplay` version `1.1.0` |
+| vue | `^3.5.28` |
+| vue-router | `^5.0.4` |
+| pinia | `^3.0.4` |
+| vuetify | `^3.11.8` |
+| vite | `^7.3.1` |
+| typescript | `^5.9.3` |
+| Node | `>=22` on every Vue app and every TypeScript package |
+| Package manager | npm. One `package-lock.json`. No Yarn, no pnpm |
+| CI | every service caller pins `ci-v1.0.26` |
+
+`frontend_working_directory`, `frontend_context`, and `telemetry_path` are
+workflow defaults (`frontend`, `/api/v1/health`). Callers do not set them.
+Service callers pin `ci-v1.0.26`, the tag that carries these defaults.
+Create that tag from `ci-workflows` `main` before merging a caller.
+
+An app `package.json` lists what the app imports. It does not copy
+Deesplay's own dependency list (FullCalendar, TipTap, Maps, pdfjs).
+
+## UI
+
+Deesplay is the only design system. Install
+`@deepidoo-s-new-age/deesplay@1.1.0` from GitHub Packages
+(`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). No
+`file:` link and no Git commit pin.
+
+`AppShell.vue` is the local frame (sidebar, wordmark, navigation, account).
+`App.vue` wraps `<router-view>` in it. Login stays outside when the route
+is `bare`. The home stage lives in `HomeView.vue`, inside the shell slot.
+
+Every Vue app imports `@deepidoo-s-new-age/deesplay/plugins` and calls
+`setupDeesplay`. That installs Chart.js, dayjs, vue-i18n, and Vuetify.
+Pass locale and message catalogs in the options. Depending on the package
+does not register those plugins by itself.
+
+TanStack Query is required on a new module UI. Do not add it to a service
+that does not already use it.
+
+## Names
+
+TypeScript and Vue identifiers are camelCase. Python identifiers are
+snake_case. JSON DTO fields are snake_case. The Vue app maps those fields
+into camelCase classes at the API boundary and does not read snake_case
+fields from templates. Property names are American English. User-facing
+copy lives in vue-i18n catalogs and may be French.
+
+## Linters
+
+Python uses the ruff block above, in every Python repo, including
+libraries. FastAPI `Query` and `Depends` in signatures are ignored with a
+per-file `B008` ignore on `app/api/**/*.py`, not a global ignore.
+
+TypeScript and Vue use one ESLint flat config, the Deesplay rule set
+(single quotes, semicolons, `curly: all`, `vue/multi-word-component-names`
+off). The canonical file is
+`.github/.cursor/eslint/eslint.config.ts`. A repo adds a `lint` script
+that runs it. CI runs `lint` when that script exists, so the script lands
+only once `eslint` exits 0.
+
+## Allowed exceptions
+
+| Repo | What stays |
+|---|---|
+| messaging | History stays in DuckDB. Routes still use `/api/v1`. |
+| deepipush | `@vtmn-play` (Vitamin) stays, because this module is built for Decathlon. Every other frontend is Deesplay only. |
+| Libraries | `src/<package>` or `packages/deesplay`. They have no `backend/` or `frontend/`. |
+
+auth-service is a service: `backend/` and `frontend/`, routes under
+`/api/v1`, Deesplay from the registry. Its admin UI is not the orange
+module stage. The folder names are still `backend` and `frontend`.
+
+## Not part of this standard
+
+Moving messaging history from DuckDB to TimescaleDB. Adding TanStack Query
+to services that do not use it yet. Cutting a new `ci-workflows` tag so the
+reusable-workflow default directory becomes `frontend`.

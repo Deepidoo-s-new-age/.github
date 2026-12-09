@@ -19,7 +19,7 @@ page gutters).
 ### Scope — applies when
 
 - The repository has a filled **`docs/module.yaml`** (business module), **or**
-- Paths under **`frontend-web/`**, module **`components/AppShell.vue`** (or
+- Paths under **`frontend/`**, module **`components/AppShell.vue`** (or
   `components/layout/AppShell.vue`), module **home/dashboard** views, module
   **`assets/theme.css`** / global layout CSS, **DeepiKiosk** `views/*.ejs` +
   `public/deepi.css`.
@@ -29,8 +29,8 @@ page gutters).
 - **`play`**, **`playdoo`**, standalone **`deesplay`** (design system only).
 - **`auth-service/frontend`** (ACL admin — not a product module shell).
 - **`helm-charts`**, **`deepidoo-contracts`**, **`platform-api`**, backends without UI.
-- Legacy **`frontend/`** (non–`frontend-web`) in a module — **do not extend**; migrate
-  or leave deprecated unless explicitly asked.
+- A second UI root such as **`frontend-web/`**. The only production UI folder is
+  **`frontend/`**.
 
 ### Reference (canonical)
 
@@ -45,7 +45,7 @@ names an approved product exception in the task.
 
 ### Stack
 
-- Production client = **`frontend-web/`**: Vue 3 + TypeScript + Vite + Vuetify +
+- Production client = **`frontend/`**: Vue 3 + TypeScript + Vite + Vuetify + npm + Node 22 +
   **`@deepidoo/deesplay`** (theme **LIGHT**, `globals.scss`, `Deepi*` primitives).
 - **Typography**: **Inter only** (`400–700` weights in `index.html`). No Syne or other
   display/geometric fonts in module UI, email, or comments.
@@ -124,7 +124,7 @@ effects unless reference module does.
 
 ### Docker / local dev
 
-Module UI for humans = **`frontend-web`** (Vue). Do not point compose/README “UI” at
+Module UI for humans = **`frontend`** (Vue). Do not point compose/README “UI” at
 legacy **`frontend/`** (React) for New Age module work unless the user explicitly maintains
 that stack.
 
