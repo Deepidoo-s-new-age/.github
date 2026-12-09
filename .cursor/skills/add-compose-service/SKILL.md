@@ -4,7 +4,7 @@ description: >-
   Add a New Age app to the shared local Docker Compose stack: service + profiles,
   Traefik host, DEV overlay, .env.example, hosts.example, repos.tsv, Makefile
   hints, and local/README. Use when integrating a new module/API/UI into
-  .github/local, /add-compose-service, or when a colleague asks to run their
+  helm-charts/local, /add-compose-service, or when a colleague asks to run their
   new New Age app via make up.
 disable-model-invocation: true
 ---
@@ -12,7 +12,7 @@ disable-model-invocation: true
 # Add Compose service (New Age local)
 
 Intégrer un **nouveau service** (API et/ou front) dans le stack
-`.github/local/docker-compose.yml` pour que l’équipe le lance avec
+`helm-charts/local/docker-compose.yml` pour que l’équipe le lance avec
 `make up PROFILES=…` / `DEV=…`.
 
 Ce skill **n’écrit pas** le code métier du module. Pour le contrat
@@ -27,9 +27,9 @@ Références vivantes à copier / adapter :
 
 ## Règles dures
 
-1. Travailler sous **`.github/`** ; chemins volumes relatifs à `local/`
+1. Travailler sous **`helm-charts/`** ; chemins volumes relatifs à `local/`
    (`../../{repo}/…`). **Ne pas** ajouter de `docker-compose.yml` dans le dépôt
-   du service (local = ce stack uniquement ; cluster = helm-charts).
+   du service (local et cluster = ce dépôt).
 2. **Profile** dédié court (`foo`) + inclusion dans `apps` et `full`.
 3. **`DEV=`** = short name = fichier `overlays/dev-{short}.yml`
    (`DEV=foo` → `dev-foo.yml`), pas le nom du repo complet.
@@ -179,7 +179,7 @@ de recopier les clés manquantes depuis l’example.
 
 ## Phase 4 — Smoke
 
-Depuis `.github/` :
+Depuis `helm-charts/` :
 
 ```bash
 make ensure-env

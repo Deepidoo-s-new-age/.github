@@ -137,17 +137,17 @@ Implementation: `deepilot/src/deepilot/probe.py`.
 
 ---
 
-## Local stack (`.github/local`)
+## Local stack (`helm-charts/local`)
 
 **Policy:** no `docker-compose.yml` in service repos — only this workspace file + overlays.
 
 | Path | Purpose |
 |---|---|
-| `local/docker-compose.yml` | All wired apps (auth, platform, modules), Traefik labels |
-| `local/overlays/dev-auth.yml` | DEV mounts `contracts` + `deepilot` |
-| `local/overlays/dev-platform.yml` | Same pattern for platform-api |
-| `local/otel/prometheus.yml` | Blackbox / health probes |
-| `local/otel/grafana/dashboards/` | Parity with cluster Grafana JSON |
+| `helm-charts/local/docker-compose.yml` | All wired apps (auth, platform, modules), Traefik labels |
+| `helm-charts/local/overlays/dev-auth.yml` | DEV mounts `contracts` + `deepilot` |
+| `helm-charts/local/overlays/dev-platform.yml` | Same pattern for platform-api |
+| `helm-charts/local/otel/prometheus.yml` | Blackbox / health probes |
+| `helm-charts/local/otel/grafana/dashboards/` | Parity with cluster Grafana JSON |
 
 Skill: **`add-compose-service`**.
 
@@ -194,5 +194,5 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] helmfile + Argo Application
 - [ ] prometheus externalProbes + server-errors rule
 - [ ] preview.yml + ApplicationSet (if applicable)
-- [ ] `.github/local` compose + `dev-*.yml` (no repo `docker-compose.yml`)
+- [ ] `helm-charts/local` compose + `dev-*.yml` (no repo `docker-compose.yml`)
 ```
