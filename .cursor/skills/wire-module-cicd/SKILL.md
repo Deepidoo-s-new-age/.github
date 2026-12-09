@@ -43,14 +43,14 @@ Services follow [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 | **B — API only** | `platform-api` | Single FastAPI tree (`backend/` or repo root), one image, single promote |
 | **C — Business module** | A or B + `docs/module.yaml` | Same CI as A/B; Helm names follow `<module-id>-backend` / optional `frontend` |
 
-Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.25`**). Promote is an input of **`service.yml`** (`promote_service_id`, optional `sync_companions`), not a script copied into the service repo. Copy `ci-workflows/examples/service.yml` and `examples/preview-service.yml`.
+Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.26`**). Promote is an input of **`service.yml`** (`promote_service_id`, optional `sync_companions`), not a script copied into the service repo. Copy `ci-workflows/examples/service.yml` and `examples/preview-service.yml`.
 
 ## Hard rules
 
 1. Organization **`Deepidoo-s-new-age`** only — reusable workflows refuse other owners.
 2. Pin the latest `ci-workflows` tag on every reusable workflow this caller uses. Never `@main`. That tag's defaults are `frontend` and `/api/v1/health`. A caller does not repeat `frontend_working_directory`, `frontend_context`, or `telemetry_path`. The tag is created on `ci-workflows` `main` with **Actions → Tag ci release**. A caller that names the tag fails until the tag exists. `ci-v1.0.25` still has the previous defaults.
-3. **`deepilot`** git tag **`v0.1.7`** (or newer) in `[project].dependencies`, not dev-only. `0.1.6` crashes when `httpx` is absent. CI runs `python -m deepilot.probe`.
-4. **`deepidoo-contracts`** git tag **`v0.3.0`** (the tag `auth-service` and `platform-api` pin). Do not copy `v0.2.0` or `v0.1.0` from older notes.
+3. **`deepilot`** git tag **`v0.2.0`** in `[project].dependencies`, not dev-only. `0.1.6` crashes when `httpx` is absent. CI runs `python -m deepilot.probe`.
+4. **`deepidoo-contracts`** git tag **`v0.4.0`** (the tag `auth-service` and `platform-api` pin). Do not copy `v0.3.0`, `v0.2.0`, or `v0.1.0` from older notes.
 5. **`docs/module.yaml`** filled for business modules; architecture job compares routes. If `design_mode: frontend_only`, stop. Do not add backend, images, or Helm until the user clears that flag.
 6. **No secrets in git** — inert placeholders in values; real JWT via `runtime-env` in prod.
 7. **Deployments only in `helm-charts`** — service repos push images + open digest PRs, never `kubectl`. Delete a repo-local `docker-compose.yml` and any Helm chart inside the module repo once `helm-charts` owns them (`local/` for Docker Compose, `environments/` for the cluster).
@@ -138,7 +138,7 @@ If the first scan says `SONAR_TOKEN` or `SONAR_HOST_URL` is empty, the organizat
 In the directory that holds `pyproject.toml` + `uv.lock` (usually `backend/`):
 
 - Python **3.12**, **uv** `0.12.23`, `uv sync --frozen --all-groups` locally.
-- **`deepidoo-contracts`** git tag **`v0.3.0`** in `pyproject.toml` / lock (not an editable path in the prod image).
+- **`deepidoo-contracts`** git tag **`v0.4.0`** in `pyproject.toml` / lock (not an editable path in the prod image).
 - **Ruff** + **pytest**; optional **`[tool.importlinter]`** (see `auth-service` `pyproject.toml`).
 - **`coverage-baseline.txt`** — one decimal floored % from a local run; commit it **before** setting `coverage_source`, or the first CI run fails the ratchet.
 - **`.env.example`** with inert URLs and `DEEPILOT_*` variables documented.
@@ -147,16 +147,16 @@ In the directory that holds `pyproject.toml` + `uv.lock` (usually `backend/`):
 
 ---
 
-## Phase 2 — deepilot + `/health`
+## Phase 2 — deepilot + `/api/v1/health`
 
-1. Add `deepilot` at git tag **`v0.1.7`** (or the newer tag `auth-service` pins) to **dependencies** and `[tool.uv.sources]`.
+1. Add `deepilot` at git tag **`v0.2.0`** to **dependencies** and `[tool.uv.sources]`.
 2. In `app/main.py` (pattern from `auth-service`):
 
    - `from deepilot import TelemetrySettings, install, settings_from_env, …`
    - After `FastAPI()` and routers: if `DEEPILOT_SERVICE_NAME` set → `install(app, settings_from_env())`, else local `TelemetrySettings` for dev.
    - Instrument Redis/SQLAlchemy **after** startup DB work (lifespan), not before.
 
-3. Expose **`GET /health`** without requiring live DB for the CI probe (probe does not run lifespan).
+3. Expose **`GET /api/v1/health`** without requiring live DB for the CI probe (probe does not run lifespan).
 
 4. Local check: `DEEPILOT_CI_PROBE=1 DEEPILOT_SERVICE_NAME=ci uv run python -m deepilot.probe app.main:app`.
 
@@ -170,8 +170,8 @@ Clone `ci-workflows` when it is not next to the service repo. When the clone exi
 
 | Caller | Workflow | Tag |
 |---|---|---|
-| service CI | `service.yml` | `ci-v1.0.25` |
-| preview | `preview.yml` | `ci-v1.0.25` |
+| service CI | `service.yml` | `ci-v1.0.26` |
+| preview | `preview.yml` | `ci-v1.0.26` |
 | library test | `python-package.yml` | `ci-v1.0.25` |
 | library release | `python-release.yml` | `ci-v1.0.25` |
 | npm release | `js-package.yml` | `ci-v1.0.25` |
@@ -190,7 +190,7 @@ permissions:
 
 jobs:
   ci:
-    uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/service.yml@ci-v1.0.25
+    uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/service.yml@ci-v1.0.26
     secrets:
       SCHEMAS_READ_TOKEN: ${{ secrets.SCHEMAS_READ_TOKEN }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -212,7 +212,7 @@ jobs:
 - `backend_image_name`: GHCR image name
 - `frontend_app: true` and `frontend_image_name` when the Vue app is tested and published
 - Do not set `frontend_working_directory` or `frontend_context`. The default is `frontend`.
-- `frontend_clone_deesplay: false` and `frontend_mount_secret: true` for a new module, which installs `@deepidoo-s-new-age/deesplay@1.0.1` from GitHub Packages. `frontend_clone_deesplay: true` with `frontend_mount_secret: false` is only `auth-service`'s `file:` dependency. Do not copy `deepipush`'s Git commit pin
+- `frontend_clone_deesplay: false` and `frontend_mount_secret: true` for a new module, which installs `@deepidoo-s-new-age/deesplay@1.1.0` from GitHub Packages. The Vue entry calls `setupDeesplay`. Do not copy `deepipush`'s Git commit pin
 - `frontend_secret_id: npm_token` when the Dockerfile mounts an npm token (`messaging`)
 - `frontend_image_name` without `frontend_app` when the image is built but `vue-app` must not install (`deepipush`)
 - `promote_service_id`: helm-charts branch suffix `promote/<id>`. Required while `promote` stays true (the default). A push to `main` fails when it is empty
@@ -319,7 +319,7 @@ Run `helm-charts` CI locally if possible: helmfile render / kubeconform per repo
 1. **Deployment env** — same `DEEPILOT_*` as preproduction values (already in phase 7).
 
 2. **Uptime / blackbox** — `environments/preproduction/prometheus.values.yaml` → `externalProbes`:
-   add `{ service: <name>, url: http://<ingress>/health }`.
+   add `{ service: <name>, url: http://<ingress>/api/v1/health }`.
 
 3. **5xx alert** — `charts/prometheus/rules/server-errors.yaml`:
    duplicate `AuthServiceServerError` rule with `service_name="<DEEPILOT_SERVICE_NAME>"`.
@@ -334,7 +334,7 @@ Run `helm-charts` CI locally if possible: helmfile render / kubeconform per repo
 
 Only if the module needs PR namespaces:
 
-1. **`preview.yml`** — copy `ci-workflows/examples/preview-service.yml`, set `service_id`, image names, `frontend_context: frontend`, `clone_deesplay`, and optional `build_frontend`; pin `@ci-v1.0.25`. Do not copy the label `if`: `preview.yml` runs on the `preview` label, on `synchronize` while that label is present, or on `workflow_dispatch`. API-only callers leave `build_frontend` false. **Run workflow** must still add the `preview` label (`label` uses `!cancelled()` so a skipped frontend job does not skip it).
+1. **`preview.yml`** — copy `ci-workflows/examples/preview-service.yml`, set `service_id`, image names, `clone_deesplay`, and optional `build_frontend`; pin `@ci-v1.0.26`. Do not set `frontend_context`; the default is `frontend`. Do not copy the label `if`: `preview.yml` runs on the `preview` label, on `synchronize` while that label is present, or on `workflow_dispatch`. API-only callers leave `build_frontend` false. **Run workflow** must still add the `preview` label (`label` uses `!cancelled()` so a skipped frontend job does not skip it).
 2. **`argocd/apps/preview-applicationsets.yaml`** — new ApplicationSet (copy `preview-auth-service` block). Each preview namespace is a **preproduction lookalike**: Postgres, Redis, existing foundations at **companion** digests, PR service at **`head_sha`**, migrate+seed, in-cluster service URLs.
 3. **`environments/preview/companion-*.values.yaml`** — preproduction digest. The service caller sets `sync_companions: true` only when its images are in `PAIRS`; `service.yml` then runs `sync_companion_digests.py`.
 4. **`charts/preview-namespace/values.yaml`** / **`preview-sweeper`** — add repo name to allowed set; raise quota if the stack grows.

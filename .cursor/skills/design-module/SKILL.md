@@ -24,7 +24,7 @@ Pour un module full-stack dès le départ → **`/new-module`**.
 Le front généré ici suit [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Pas de backend dans cette skill.
 
 - Dossier `frontend/` uniquement. Shell `src/layouts/AppShell.vue`, home `src/views/HomeView.vue`, thème `src/assets/theme.css`.
-- npm, Node `>=22`, `@deepidoo-s-new-age/deesplay@1.0.1`, vue ^3.5.28, vue-router ^5.0.4, pinia ^3.0.4, vuetify ^3.11.8, vite ^7.3.1, typescript ^5.9.3.
+- npm, Node `>=22`, `@deepidoo-s-new-age/deesplay@1.1.0`, vue ^3.5.28, vue-router ^5.0.4, pinia ^3.0.4, vuetify ^3.11.8, vite ^7.3.1, typescript ^5.9.3.
 - Chaque app appelle `setupDeesplay` (`@deepidoo-s-new-age/deesplay/plugins`). TanStack Query est requis pour un module neuf.
 - Identifiants camelCase. DTO JSON snake_case mappés vers des classes camelCase. Anglais américain.
 - Deesplay seul. Vitamin (`@vtmn-play`) est réservé à deepipush.

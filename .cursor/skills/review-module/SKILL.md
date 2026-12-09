@@ -25,8 +25,8 @@ Le barème d'architecture est [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKE
 4. **Honnêteté accès** — pas de scope inventé ; flagger `currently_unprotected` / `mixed_by_endpoint` manquants.
 5. **Downstream** — appels HTTP vers platform-api / auth déclarés.
 6. **Forbidden** — pas de SQL croisé ni d'import applicatif d'un autre service (spot-check).
-7. **Front** — dossier `frontend/`. Shell dans `src/layouts/AppShell.vue`. `@deepidoo-s-new-age/deesplay@1.0.1`. `@vtmn-play` seulement dans deepipush.
-8. **Squelette** — `backend/app` avec couches plurielles, `alembic/`, `route_prefix: /api/v1`, sonde `/api/v1/health`, contracts v0.3.0, deepilot v0.1.7, Redis `>=8.0.1`, FastAPI `>=0.141.1`, npm et Node `>=22`.
+7. **Front** — dossier `frontend/`. Shell dans `src/layouts/AppShell.vue`. `@deepidoo-s-new-age/deesplay@1.1.0`, entry `setupDeesplay`. `@vtmn-play` seulement dans deepipush.
+8. **Squelette** — `backend/app` avec couches plurielles, `alembic/`, `route_prefix: /api/v1`, sonde `/api/v1/health`, contracts v0.4.0, deepilot v0.2.0, Redis `>=8.0.1`, FastAPI `>=0.141.1`, npm et Node `>=22`. Service CI pin `ci-v1.0.26`.
 9. **Exceptions** — DuckDB dans messaging. Vitamin dans deepipush. Librairies sans dossier `backend/`.
 10. **Écarts connus** — lister sans les « corriger » silencieusement.
 
