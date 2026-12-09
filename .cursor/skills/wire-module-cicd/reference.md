@@ -180,10 +180,10 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] workflow permissions include `id-token: write` and `pull-requests: write`; Dockerfile upgrades OS packages and does not leave `uv` installed
 - [ ] `design_mode` is not `frontend_only`
 - [ ] deepilot git tag `v0.1.7` (or newer) + install() in main
-- [ ] `deepidoo-contracts` git tag matches `auth-service` (`v0.2.0` on 16 Nov 2026)
+- [ ] `deepidoo-contracts` git tag `v0.3.0` (same tag as `auth-service` and `platform-api`)
 - [ ] one caller job `ci`; Dockerfile path matches `backend_context` or `working_directory`
 - [ ] `promote_service_id` is set; `sync_companions` only for companion `PAIRS`
-- [ ] frontend: `frontend_clone_deesplay` when the Dockerfile uses `file:` deesplay; `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
+- [ ] frontend directory is `frontend` and depends on `@deepidoo-s-new-age/deesplay@1.0.1` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
 - [ ] values use digests, never `:latest`
 - [ ] companion `PAIRS` updated only when other previews run this image
 - [ ] coverage-baseline.txt

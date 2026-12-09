@@ -60,3 +60,7 @@ La validation automatisée envisagée est décrite dans
 Workflows (pas des règles) : [`.cursor/skills/`](../.cursor/skills/README.md) —
 `new-module`, `design-module`, `new-project`, `update-module-contract`, `review-module`.
 
+Squelette figé des modules métier (2026-12-09) : [`MODULE-SKELETON.md`](MODULE-SKELETON.md).
+Les skills qui créent ou modifient un module le recopient. auth-service (`frontend/`)
+et scheduler (`frontend/`, `/scheduler`, `src/scheduler`) sont les deux exceptions.
+

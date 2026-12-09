@@ -25,7 +25,7 @@ Crée une **pull request de review**. Ne merge jamais. Ne pousse jamais sur `mai
 
 **Autorisé à committer** (selon le repo ouvert) :
 
-- `frontend-web/**`
+- `frontend/**`
 - `play/packages/playdoo/**`, `play/packages/play/**` (UI host)
 - `deesplay/**` (composants UI seulement)
 - docs UX (`docs/ux-design.md`, i18n UI, assets front)
@@ -36,6 +36,15 @@ Crée une **pull request de review**. Ne merge jamais. Ne pousse jamais sur `mai
 - secrets, `.env`, credentials
 
 Si le module a `design_mode: frontend_only` dans `docs/module.yaml`, appliquer aussi **RULE-GLOBAL-DESIGN-MODE**.
+
+## Squelette figé (2026-12-09)
+
+[docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
+
+- Le front d'un service est `frontend/`. Deesplay seul, sauf Vitamin dans deepipush.
+- Rester sur `@deepidoo-s-new-age/deesplay@1.0.1`, vue ^3.5.28, vue-router ^5.0.4, pinia ^3.0.4, vuetify ^3.11.8, vite ^7.3.1, typescript ^5.9.3.
+- Ne pas ajouter de `file:` Deesplay, de pin commit, ni un second design system. `@vtmn-play` reste limité à deepipush.
+- Ne pas copier FullCalendar, TipTap, Maps ou pdfjs dans l'app s'ils ne sont pas importés.
 
 ## Workflow
 

@@ -112,9 +112,12 @@ Demander (ou inférer) profiles + mode DEV :
 | Full local + OTel | `make up PROFILES="infra otel auth platform" DEV="auth platform"` |
 
 Prérequis profile `auth` : clones `auth-service`, **`deesplay`**
-(`Deepidoo-s-new-age/deesplay` — fallback `file:` auth-admin si pas de
-`NODE_AUTH_TOKEN`), et **`deepilot`** (lib OTel montée `/deepilot` avec
-`DEV=auth|platform` — pas un service Compose ; checkout **≥ v0.1.3**).
+(`Deepidoo-s-new-age/deesplay`, lien `file:` de l'admin auth-service ;
+fallback si pas de `NODE_AUTH_TOKEN`), et **`deepilot`** (lib OTel montée
+`/deepilot` avec `DEV=auth|platform` — pas un service Compose ; checkout
+**≥ v0.1.3**). Un module métier neuf n'a pas besoin du clone `deesplay` :
+il installe `@deepidoo-s-new-age/deesplay@1.0.1`. Squelette :
+[docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 
 Après `up` : `make status` (repos + containers + DEV vs GHCR) ;
 `make stack` / `make service SERVICE=…` pour le détail.

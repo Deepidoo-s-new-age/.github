@@ -21,6 +21,21 @@ plateforme, API, frontend, autorisation et architecture.
 Cette skill n'est pas un greenfield générique. Pour un projet hors New Age,
 basculer sur **`new-project`**.
 
+## Squelette figé (2026-12-09)
+
+Appliquer [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Ne pas rouvrir ces décisions.
+
+- Dossiers d'un service : `backend/` et, s'il a une UI, `frontend/`. Pas de `frontend-web/`. Pas de `src/<service>/`.
+- `route_prefix: /api/v1`. Sonde `GET /api/v1/health`. Le workflow sonde `/api/v1/health` par défaut.
+- `deepidoo-contracts` **v0.4.0**, `deepilot` **v0.2.0**, `@deepidoo-s-new-age/deesplay@1.1.0`. Ces tags sont créés avant de merger un module qui les épingle.
+- npm, Node `>=22`. FastAPI `>=0.141.1`. Alembic `>=1.20`. Redis `>=8.0.1` dès que Redis est une dépendance.
+- Ruff : line-length 100, select `E,F,I,UP,B,SIM`. ESLint : la config Deesplay (`eslint.config.ts`), script `lint`.
+- Chaque app Vue appelle `setupDeesplay` depuis `@deepidoo-s-new-age/deesplay/plugins`. Cet appel installe Chart.js, dayjs, vue-i18n et Vuetify.
+- TanStack Query sur un module neuf. Ne pas l'ajouter à un service qui ne l'utilise pas.
+- TS/Vue en camelCase. Python et JSON DTO en snake_case. Le front mappe les DTO vers des classes camelCase. Propriétés en anglais américain.
+- CI : les défauts sont `frontend` et `/api/v1/health`. Un appelant ne repasse pas ces inputs. Le pin est `ci-v1.0.26`.
+- Exceptions : historique DuckDB de messaging. Vitamin (`@vtmn-play`) uniquement pour deepipush. Librairies : `src/<paquet>` ou `packages/deesplay`.
+
 ## Principes
 
 - Commencer en langage métier. Ne pas demander à l'utilisateur de concevoir la
@@ -193,8 +208,8 @@ skill décide et explique :
    - accès interdits et absence de FK SQL inter-services.
 2. **Architecture**
    - backend, frontend de production éventuel, stockage et clients HTTP ;
-   - structure `api → services → repositories`, appels sortants dans `clients` ;
-   - choix entre `frontend-web/`, API seule ou intégration `play` ultérieure.
+   - couches figées `api → services → repositories`, appels sortants dans `clients`, plus `core`, `db`, `models`, `schemas` ;
+   - UI du module = `frontend/` selon le squelette figé, ou API seule si le produit n'a pas d'UI. `play` n'est pas la coque du module.
 3. **Surface**
    - groupes API avec `prefix`, `purpose`, `actors`, `access`, `source` et
      `downstream` si nécessaire ;
@@ -210,7 +225,7 @@ skill décide et explique :
    - risques, hypothèses et questions restantes ;
    - stratégie de tests et critères d'acceptation.
 6. **CI/CD**
-   - profil `wire-module-cicd` : API seule, ou API plus `frontend-web/` ;
+   - profil `wire-module-cicd` : API seule, ou API plus `frontend/` ;
    - noms d'images GHCR `<module-id>-backend` et, si un frontend est retenu,
      `<module-id>-frontend` (tirets, pas d'underscores) ;
    - `promote_service_id` aligné sur le nom d'image backend, sauf raison écrite
@@ -244,7 +259,7 @@ dépôts. Sinon, recommander et justifier.
 - évolutions externes requises : …
 
 ### CI/CD
-- profil : API seule, ou API + `frontend-web/`
+- profil : API seule, ou API + `frontend/`
 - images : `<module-id>-backend` / `<module-id>-frontend` si retenu
 - `promote_service_id` : …
 - `sonar: true` avec `sonar-project.properties` à la racine
@@ -292,16 +307,25 @@ Par défaut :
 │   ├── app/
 │   │   ├── api/
 │   │   ├── clients/
+│   │   ├── core/
+│   │   ├── db/
+│   │   ├── models/
 │   │   ├── repositories/
+│   │   ├── schemas/
 │   │   └── services/
+│   ├── tests/
+│   ├── alembic/
 │   ├── Dockerfile
-│   └── tests/
+│   └── pyproject.toml
 ├── sonar-project.properties
 └── README.md
 ```
 
-Ajouter `frontend-web/` uniquement si la recommandation validée retient un
-frontend propre au module. Adapter l'arborescence au besoin réel.
+Ajouter `frontend/` uniquement si la recommandation validée retient un
+frontend propre au module, avec `src/layouts/AppShell.vue`,
+`src/views/HomeView.vue` et `src/assets/theme.css`. Un dossier produit
+supplémentaire (`app/worker/` pour Celery) est permis. Les noms de couches
+figés ne se renomment pas.
 
 Pas de routes métier ni d'écrans produit. La baseline exigée par le pipeline
 (projet uv, `GET /health`, Dockerfiles, callers) est générée ici. Les écrans
@@ -372,8 +396,8 @@ et `HELM_CHARTS_TOKEN` par leur nom. `secrets: inherit` est interdit : Semgrep
 bloque le job security. `sonar: true` et `sonar-project.properties` à la racine
 du dépôt vont dans le même commit. Sans ce fichier, le job sonar échoue sur
 `test -f sonar-project.properties`. `working_directory` vaut `backend`. Si
-`frontend-web/` est retenu, poser `frontend_app: true`,
-`frontend_working_directory: frontend-web` et `frontend_image_name`. Le caller
+`frontend/` est retenu, poser `frontend_app: true` et
+`frontend_image_name`. Le répertoire UI par défaut est `frontend`. Le caller
 preview a un seul job, `preview`, et passe `contracts_read_token`.
 
 Ne pas modifier `helm-charts` ici. Les charts, l'ApplicationSet et les values
@@ -402,7 +426,7 @@ restent la suite optionnelle.
 - [ ] Créer le repo Git + clone workspace
 - [ ] Enregistrer scopes / module identity dans `auth-service`
 - [ ] Implémenter le backend selon `docs/technical-design.md`
-- [ ] Implémenter `frontend-web/` si retenu
+- [ ] Implémenter `frontend/` si retenu
 - [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9)
 - [ ] Intégration `play` si elle a été validée
 
@@ -422,3 +446,6 @@ restent la suite optionnelle.
 - ❌ Laisser le CI/CD pour un passage `/wire-module-cicd` ultérieur
 - ❌ `secrets: inherit` dans un caller
 - ❌ `sonar: true` sans `sonar-project.properties` à la racine
+- ❌ Dossier `frontend/` ou paquet Python `src/<service>/` pour un service
+- ❌ Préfixe autre que `/api/v1` sur un service
+- ❌ Deesplay en `file:` ou en commit Git, Yarn, ou un second design system hors Vitamin de deepipush

@@ -25,8 +25,8 @@ Avant Phase 1, demander :
 
 | Réponse | Action |
 |---|---|
-| Oui, full-stack | Arrêter cette skill et exécuter **`new-module`** |
-| Oui, design / UI seulement | Arrêter cette skill et exécuter **`design-module`** |
+| Oui, full-stack | Arrêter cette skill et exécuter **`new-module`**. Le squelette figé est [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md) |
+| Oui, design / UI seulement | Arrêter cette skill et exécuter **`design-module`**. UI dans `frontend/` avec `@deepidoo-s-new-age/deesplay@1.0.1` |
 | Non / projet autonome hors New Age | Continuer ici |
 
 Ne pas inventer un `docs/module.yaml` New Age depuis cette skill.
@@ -118,7 +118,7 @@ Détail : [questionnaire-architecture.md](questionnaire-architecture.md).
 |---|---|---|
 | API backend | `backend/` | Logique métier, persistance, HTTP |
 | Player | `frontend/` | Affichage embarqué, iframe, écrans |
-| Backoffice web | `frontend-web/` | Administration, gestion |
+| Backoffice web | `frontend/` | Administration, gestion |
 | App mobile | `mobile-app/` | iOS / Android |
 
 Proposer une recommandation argumentée, puis valider.

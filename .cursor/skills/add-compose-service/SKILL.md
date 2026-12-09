@@ -19,6 +19,15 @@ Ce skill **n’écrit pas** le code métier du module. Pour le contrat
 `docs/module.yaml` → **`/new-module`** d’abord. Pour booter un workspace
 existant → **`/setup-local`**.
 
+## Squelette figé (2026-12-09)
+
+[docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
+
+- Un module métier expose son API sous `backend/` et, s'il a une UI, sous `frontend/`.
+- Cette UI dépend de `@deepidoo-s-new-age/deesplay@1.0.1` (registre). Le clone sibling `deesplay` n'est pas requis pour elle.
+- `frontend/` est l'UI admin **auth-service** et l'UI opérateur **scheduler**. Le pattern Compose `auth-admin` (clone `deesplay`, lien `file:`) ne se recopie pas sur un module.
+- Ne pas ajouter de `docker-compose.yml` dans le dépôt du module. Compose reste dans `helm-charts/local`.
+
 Références vivantes à copier / adapter :
 
 - API GHCR + overlay : `auth-service` / `platform-api` + `overlays/dev-*.yml`
@@ -90,7 +99,7 @@ Collecter (demander ce qui manque) :
 | `needs_postgres` / `needs_redis` | oui/non | sinon retirer `<<: *app-common` ou overrider `depends_on` |
 | `needs_auth` | oui → `AUTH_SERVICE_URL`, JWT_* | |
 | `env_vars` | liste | noms + defaults inertes |
-| `web` (si UI) | port 517x, proxy API, deps `deesplay` ? | pattern `auth-admin` |
+| `web` (si UI) | port 517x, proxy API, contexte `frontend/` | module : paquet `@deepidoo-s-new-age/deesplay@1.0.1`. `auth-admin` (`frontend/` + `file:`) seulement pour auth-service |
 
 ---
 

@@ -19,7 +19,8 @@ Follow this order. Do not skip Talkspirit when the run completes successfully
 1. Repo name and type: `contracts` | `auth-service` | `platform-api` | `module` | `play` | `deesplay` | `helm-charts` | `persistence`.
 2. Read `.cursor/BUGBOT.md` in the repo.
 3. Read applicable `.cursor/rules/*.mdc` if present (IDE rules — still useful for this agent).
-4. Module? → also read `docs/module.yaml` when it exists.
+4. Module? → also read `docs/module.yaml` when it exists, and [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
+5. On a business module, flag drift from that skeleton (layout, `/v1`, `GET /health`, `deepidoo-contracts` v0.3.0, `deepilot` v0.1.7, `@deepidoo-s-new-age/deesplay@1.0.1`). Do not flag auth-service `frontend/` or scheduler `frontend/` + `/scheduler` + `src/scheduler` as violations. Do not rewrite the module to match the skeleton unless the PR already does that work.
 
 ## Step 1 — Validate rules
 
