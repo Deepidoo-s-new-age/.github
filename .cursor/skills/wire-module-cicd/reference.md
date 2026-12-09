@@ -118,7 +118,9 @@ DEEPILOT_PROMETHEUS_ENDPOINT: http://prometheus:9090/api/v1/otlp
 3. `charts/frontend` → `auth-service-frontend.values.yaml`
 4. `ref: values` for `$values/...` paths
 
-Sync wave **2** (after `platform-api` wave **1**).
+Application sync wave **2** (after `platform-api` wave **1**). That orders this Application against the others.
+
+Inside the values, preview, preproduction, and production keep one order: migrate hook wave 1, seed hook wave 2, workload wave 3. That covers the backend, the worker, and the frontend. The chart defaults are the same (`charts/job`, `charts/backend`, `charts/frontend`). Production leaves `seed.enabled: false`. Do not leave `argocdSyncWave` empty and do not put seed on wave 3.
 
 ---
 
@@ -190,7 +192,7 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] docs/module.yaml + openapi.json + architecture-baseline.txt
 - [ ] Asked the user to create both repository secrets: `SCHEMAS_READ_TOKEN` (classic PAT, `repo` + `read:packages`) and `HELM_CHARTS_TOKEN` (fine-grained, `helm-charts` only)
 - [ ] Promote job uses `HELM_CHARTS_TOKEN`
-- [ ] helm-charts values (preprod/prod/preview)
+- [ ] helm-charts values (preprod/prod/preview) render migrate wave 1, then seed wave 2, then workload wave 3
 - [ ] helmfile + Argo Application
 - [ ] prometheus externalProbes + server-errors rule
 - [ ] preview.yml + ApplicationSet (if applicable)

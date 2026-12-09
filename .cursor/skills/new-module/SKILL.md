@@ -427,7 +427,7 @@ restent la suite optionnelle.
 - [ ] Enregistrer scopes / module identity dans `auth-service`
 - [ ] Implémenter le backend selon `docs/technical-design.md`
 - [ ] Implémenter `frontend/` si retenu
-- [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9)
+- [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9) : migrate vague 1, seed vague 2, application vague 3, en preview, preproduction et production
 - [ ] Intégration `play` si elle a été validée
 
 ## Anti-patterns
@@ -446,6 +446,7 @@ restent la suite optionnelle.
 - ❌ Laisser le CI/CD pour un passage `/wire-module-cicd` ultérieur
 - ❌ `secrets: inherit` dans un caller
 - ❌ `sonar: true` sans `sonar-project.properties` à la racine
-- ❌ Dossier `frontend/` ou paquet Python `src/<service>/` pour un service
+- ❌ Dossier `frontend-web/` ou paquet Python `src/<service>/` pour un service
 - ❌ Préfixe autre que `/api/v1` sur un service
 - ❌ Deesplay en `file:` ou en commit Git, Yarn, ou un second design system hors Vitamin de deepipush
+- ❌ Une application Helm sur une vague antérieure au seed (migrate 1, seed 2, application 3)
