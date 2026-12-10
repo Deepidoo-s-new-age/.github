@@ -116,7 +116,7 @@ Prérequis profile `auth` : clones `auth-service`, **`deesplay`**
 fallback si pas de `NODE_AUTH_TOKEN`), et **`deepilot`** (lib OTel montée
 `/deepilot` avec `DEV=auth|platform` — pas un service Compose ; checkout
 **≥ v0.1.3**). Un module métier neuf n'a pas besoin du clone `deesplay` :
-il installe `@deepidoo-s-new-age/deesplay@1.1.0`. Squelette :
+il installe `@deepidoo-s-new-age/deesplay@1.2.0`. Squelette :
 [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 
 Après `up` : `make status` (repos + containers + DEV vs GHCR) ;

@@ -26,7 +26,7 @@ Avant Phase 1, demander :
 | Réponse | Action |
 |---|---|
 | Oui, full-stack | Arrêter cette skill et exécuter **`new-module`**. Le squelette figé est [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md) |
-| Oui, design / UI seulement | Arrêter cette skill et exécuter **`design-module`**. UI dans `frontend/` avec `@deepidoo-s-new-age/deesplay@1.1.0` |
+| Oui, design / UI seulement | Arrêter cette skill et exécuter **`design-module`**. UI dans `frontend/` avec `@deepidoo-s-new-age/deesplay@1.2.0` |
 | Non / projet autonome hors New Age | Continuer ici |
 
 Ne pas inventer un `docs/module.yaml` New Age depuis cette skill.
