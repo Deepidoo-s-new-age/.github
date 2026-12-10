@@ -1,2 +1,27 @@
 __pycache__/
 .pytest_cache/
+
+# Install and build outputs
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+.turbo/
+.parcel-cache/
+.next/
+.nuxt/
+.output/
+storybook-static/
+coverage/
+playwright-report/
+test-results/
+
+.venv/
+venv/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+htmlcov/
+*.egg-info/
+.eggs/
