@@ -24,7 +24,7 @@ Run **`design-module`** first when the goal is UI only.
 Services follow [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 
 - Code roots are `backend/` and `frontend/`. `frontend_working_directory` and `frontend_context` default to `frontend`. Do not set them on the caller.
-- `deepidoo-contracts` git tag **v0.4.0**. `deepilot` git tag **v0.2.0**. `@deepidoo-s-new-age/deesplay@1.1.0` from GitHub Packages (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`).
+- `deepidoo-contracts` git tag **v0.4.0**. `deepilot` git tag **v0.2.0**. `@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`).
 - `route_prefix` is `/api/v1`. `telemetry_path` defaults to `/api/v1/health`. Do not set it on the caller.
 - Service and preview callers pin `ci-v1.0.26`. Library workflows that did not change inputs may stay on `ci-v1.0.25` until their next edit.
 - Redis `>=8.0.1`. FastAPI `>=0.141.1`. Alembic `>=1.20`. npm and Node `>=22` for Vue and TypeScript.
@@ -214,7 +214,7 @@ jobs:
 - `backend_image_name`: GHCR image name
 - `frontend_app: true` and `frontend_image_name` when the Vue app is tested and published
 - Do not set `frontend_working_directory` or `frontend_context`. The default is `frontend`.
-- `frontend_clone_deesplay: false` and `frontend_mount_secret: true` for a new module, which installs `@deepidoo-s-new-age/deesplay@1.1.0` from GitHub Packages. The Vue entry calls `setupDeesplay`. Do not copy `deepipush`'s Git commit pin
+- `frontend_clone_deesplay: false` and `frontend_mount_secret: true` for a new module, which installs `@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages. The Vue entry calls `setupDeesplay`. Do not copy `deepipush`'s Git commit pin
 - `frontend_secret_id: npm_token` when the Dockerfile mounts an npm token (`messaging`)
 - `frontend_image_name` without `frontend_app` when the image is built but `vue-app` must not install (`deepipush`)
 - `promote_service_id`: helm-charts branch suffix `promote/<id>`. Required while `promote` stays true (the default). A push to `main` fails when it is empty

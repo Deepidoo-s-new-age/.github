@@ -24,7 +24,7 @@ existant → **`/setup-local`**.
 [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 
 - Un module métier expose son API sous `backend/` et, s'il a une UI, sous `frontend/`.
-- Cette UI dépend de `@deepidoo-s-new-age/deesplay@1.1.0` (registre). Le clone sibling `deesplay` n'est pas requis pour elle.
+- Cette UI dépend de `@deepidoo-s-new-age/deesplay@1.2.0` (registre). Le clone sibling `deesplay` n'est pas requis pour elle.
 - `frontend/` est l'UI admin **auth-service** et l'UI opérateur **scheduler**. Le pattern Compose `auth-admin` (clone `deesplay`, lien `file:`) ne se recopie pas sur un module.
 - Ne pas ajouter de `docker-compose.yml` dans le dépôt du module. Compose reste dans `helm-charts/local`.
 
@@ -99,7 +99,7 @@ Collecter (demander ce qui manque) :
 | `needs_postgres` / `needs_redis` | oui/non | sinon retirer `<<: *app-common` ou overrider `depends_on` |
 | `needs_auth` | oui → `AUTH_SERVICE_URL`, JWT_* | |
 | `env_vars` | liste | noms + defaults inertes |
-| `web` (si UI) | port 517x, proxy API, contexte `frontend/` | module : paquet `@deepidoo-s-new-age/deesplay@1.1.0`. `auth-admin` (`frontend/` + `file:`) seulement pour auth-service |
+| `web` (si UI) | port 517x, proxy API, contexte `frontend/` | module : paquet `@deepidoo-s-new-age/deesplay@1.2.0`. `auth-admin` (`frontend/` + `file:`) seulement pour auth-service |
 
 ---
 

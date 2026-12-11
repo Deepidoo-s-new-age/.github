@@ -74,7 +74,7 @@ A group written `prefix: /health` is therefore `/api/v1/health`.
 | ruff | `>=0.15`, line-length 100, select `E,F,I,UP,B,SIM`, target `py312` |
 | deepidoo-contracts | git tag `v0.4.0`, extra `auth,fastapi,httpx` when the service needs them |
 | deepilot | git tag `v0.2.0` |
-| Deesplay | `@deepidoo-s-new-age/deesplay` version `1.1.0` |
+| Deesplay | `@deepidoo-s-new-age/deesplay` version `1.2.0` |
 | vue | `^3.5.28` |
 | vue-router | `^5.0.4` |
 | pinia | `^3.0.4` |
@@ -96,7 +96,7 @@ Deesplay's own dependency list (FullCalendar, TipTap, Maps, pdfjs).
 ## UI
 
 Deesplay is the only design system. Install
-`@deepidoo-s-new-age/deesplay@1.1.0` from GitHub Packages
+`@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages
 (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). No
 `file:` link and no Git commit pin.
 
@@ -104,10 +104,15 @@ Deesplay is the only design system. Install
 `App.vue` wraps `<router-view>` in it. Login stays outside when the route
 is `bare`. The home stage lives in `HomeView.vue`, inside the shell slot.
 
-Every Vue app imports `@deepidoo-s-new-age/deesplay/plugins` and calls
-`setupDeesplay`. That installs Chart.js, dayjs, vue-i18n, and Vuetify.
-Pass locale and message catalogs in the options. Depending on the package
-does not register those plugins by itself.
+Every Vue app imports `@deepidoo-s-new-age/deesplay/styles/globals.scss` and
+calls `setupDeesplay` from `@deepidoo-s-new-age/deesplay/plugins`. That installs
+Chart.js, dayjs, vue-i18n, and Vuetify. Pass locale and message catalogs in
+the options. Depending on the package does not register those plugins by itself.
+
+Vite loads `deesplay()` from `@deepidoo-s-new-age/deesplay/vite` after the Vue
+plugin, and points `vite-plugin-vuetify` at `styles/settings.scss`. Templates
+use `<Deepi*>` with no per-file import. The plugin writes `components.d.ts`,
+which stays gitignored.
 
 TanStack Query is required on a new module UI. Do not add it to a service
 that does not already use it.

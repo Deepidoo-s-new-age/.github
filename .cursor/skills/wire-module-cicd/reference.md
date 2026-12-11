@@ -185,7 +185,7 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] `deepidoo-contracts` git tag `v0.4.0` (same tag as `auth-service` and `platform-api`)
 - [ ] one caller job `ci`; Dockerfile path matches `backend_context` or `working_directory`
 - [ ] `promote_service_id` is set; `sync_companions` only for companion `PAIRS`
-- [ ] frontend directory is `frontend` and depends on `@deepidoo-s-new-age/deesplay@1.1.0` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
+- [ ] frontend directory is `frontend` and depends on `@deepidoo-s-new-age/deesplay@1.2.0` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
 - [ ] values use digests, never `:latest`
 - [ ] companion `PAIRS` updated only when other previews run this image
 - [ ] coverage-baseline.txt
