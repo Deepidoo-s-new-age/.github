@@ -279,6 +279,59 @@ def _imports_under(repo: Path, directory: Path) -> list[str]:
     return found
 
 
+_DOC_GATE_MODULE = "deepidoo_contracts.openapi_docs"
+
+
+def _creates_fastapi(tree: ast.AST) -> bool:
+    return any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "FastAPI"
+        for node in ast.walk(tree)
+    )
+
+
+def _locks_openapi_docs(tree: ast.AST) -> bool:
+    imports_gate = False
+    calls_gate = False
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module == _DOC_GATE_MODULE
+            and any(alias.name == "protect_openapi_docs" for alias in node.names)
+        ):
+            imports_gate = True
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "protect_openapi_docs"
+        ):
+            calls_gate = True
+    return imports_gate and calls_gate
+
+
+def openapi_docs_gaps(repo: Path) -> list[str]:
+    """Production ``FastAPI()`` apps must import and call the contracts docs gate.
+
+    The import is ``deepidoo_contracts.openapi_docs``. A vendored
+    ``app.core.openapi_docs`` does not satisfy the check. The symbol exists
+    from deepidoo-contracts 0.5.0; an older pin cannot.
+    """
+    gaps: list[str] = []
+    for path in sorted(repo.rglob("*.py")):
+        relative = path.relative_to(repo)
+        if any(part in SKIP_PARTS or part == "examples" for part in relative.parts):
+            continue
+        if path.name == "openapi_docs.py":
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeError):
+            continue
+        if not _creates_fastapi(tree) or _locks_openapi_docs(tree):
+            continue
+        gaps.append(f"openapi-docs-unlocked {relative.as_posix()}")
+    return gaps
+
+
 def findings_for(repo: Path) -> list[str]:
     if not api_directories(repo):
         return []
@@ -324,6 +377,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--write-baseline", action="store_true")
     args = parser.parse_args(argv)
     repo = args.repo.resolve()
+    unlocked = openapi_docs_gaps(repo)
+    if args.mode == "check" and unlocked:
+        print(
+            "OpenAPI docs are public. Import protect_openapi_docs from "
+            "deepidoo_contracts.openapi_docs and call it on the FastAPI app.",
+            file=sys.stderr,
+        )
+        for item in unlocked:
+            print(item, file=sys.stderr)
+        return 1
     baseline_path = args.baseline or (repo / "docs" / "architecture-baseline.txt")
     current = findings_for(repo)
     if args.write_baseline:

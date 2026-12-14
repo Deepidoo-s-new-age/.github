@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_architecture import findings_for, main, route_prefixes
+from validate_architecture import findings_for, main, openapi_docs_gaps, route_prefixes
 
 
 class RoutePrefixTests(unittest.TestCase):
@@ -416,6 +416,66 @@ class FindingTests(unittest.TestCase):
             )
             self.assertEqual(main(["--repo", str(repo), "--mode", "check", "--write-baseline"]), 0)
             self.assertEqual(main(["--repo", str(repo), "--mode", "check"]), 0)
+
+    def test_fastapi_without_docs_gate_fails_even_with_a_baseline(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw)
+            app = repo / "app"
+            app.mkdir()
+            (app / "main.py").write_text(
+                "from fastapi import FastAPI\napp = FastAPI()\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                openapi_docs_gaps(repo),
+                ["openapi-docs-unlocked app/main.py"],
+            )
+            self.assertEqual(main(["--repo", str(repo), "--mode", "check", "--write-baseline"]), 1)
+
+    def test_fastapi_docs_gate_from_contracts_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw)
+            app = repo / "app"
+            app.mkdir()
+            (app / "main.py").write_text(
+                "\n".join(
+                    [
+                        "from fastapi import FastAPI",
+                        "from deepidoo_contracts.openapi_docs import protect_openapi_docs",
+                        "app = FastAPI()",
+                        "protect_openapi_docs(app)",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(openapi_docs_gaps(repo), [])
+            self.assertEqual(main(["--repo", str(repo), "--mode", "check"]), 0)
+
+    def test_vendored_docs_gate_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as raw:
+            repo = Path(raw)
+            app = repo / "app" / "core"
+            app.mkdir(parents=True)
+            (app / "openapi_docs.py").write_text(
+                "def protect_openapi_docs(app):\n    return None\n",
+                encoding="utf-8",
+            )
+            (repo / "app" / "main.py").write_text(
+                "\n".join(
+                    [
+                        "from fastapi import FastAPI",
+                        "from app.core.openapi_docs import protect_openapi_docs",
+                        "app = FastAPI()",
+                        "protect_openapi_docs(app)",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                openapi_docs_gaps(repo),
+                ["openapi-docs-unlocked app/main.py"],
+            )
+            self.assertEqual(main(["--repo", str(repo), "--mode", "check"]), 1)
 
 
 if __name__ == "__main__":
