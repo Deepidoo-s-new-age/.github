@@ -273,6 +273,7 @@ For HTTP services:
 2. **`docs/openapi.json`** — committed; regenerated in CI (`ci-v1.0.8+` same-commit compare).
 3. **`docs/architecture-baseline.txt`** — one waiver per line for known gaps until YAML catches up (foundations use this heavily).
 4. Run locally: clone `.github` and run `tools/validate_architecture.py --mode check` with the same paths the architecture workflow uses.
+5. Every `FastAPI()` imports `protect_openapi_docs` from `deepidoo_contracts.openapi_docs` and calls it. Pin `deepidoo-contracts` `>= 0.5.0`. A vendored `app/core/openapi_docs.py` fails the architecture job. `docs/architecture-baseline.txt` cannot waive that gap. Set `OPENAPI_DOCS_USERNAME` and `OPENAPI_DOCS_PASSWORD` in the deployment secret, not in Helm values.
 
 Import-linter: add contracts to `pyproject.toml` when enforcing handler boundaries.
 

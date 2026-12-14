@@ -427,6 +427,8 @@ restent la suite optionnelle.
 - [ ] Enregistrer scopes / module identity dans `auth-service`
 - [ ] Implémenter le backend selon `docs/technical-design.md`
 - [ ] Implémenter `frontend/` si retenu
+- [ ] Dépendance `deepidoo-contracts[auth,fastapi]` en **`>= 0.5.0`**
+- [ ] Le point d'entrée FastAPI importe `protect_openapi_docs` depuis `deepidoo_contracts.openapi_docs` et l'appelle. Pas de copie locale. `OPENAPI_DOCS_USERNAME` et `OPENAPI_DOCS_PASSWORD` viennent du secret de déploiement
 - [ ] Entrée Helm dans `helm-charts` si déploiement New Age (`wire-module-cicd` phases 7 à 9) : migrate vague 1, seed vague 2, application vague 3, en preview, preproduction et production
 - [ ] Intégration `play` si elle a été validée
 
@@ -450,3 +452,4 @@ restent la suite optionnelle.
 - ❌ Préfixe autre que `/api/v1` sur un service
 - ❌ Deesplay en `file:` ou en commit Git, Yarn, ou un second design system hors Vitamin de deepipush
 - ❌ Une application Helm sur une vague antérieure au seed (migrate 1, seed 2, application 3)
+- ❌ Copier `protect_openapi_docs` dans le module (`app/core/openapi_docs.py`)

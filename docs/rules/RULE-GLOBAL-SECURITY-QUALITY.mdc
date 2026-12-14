@@ -9,6 +9,7 @@ alwaysApply: true
 
 - Never commit secrets, credentials, tokens, dumps, private keys, kubeconfigs or production data.
 - Secrets come from environment variables or the deployment secret store; example values must be inert.
+- FastAPI `/docs`, `/redoc` and `/openapi.json` are not public. Every production app imports `protect_openapi_docs` from `deepidoo_contracts.openapi_docs` and calls it. A local copy does not count. The symbol exists from deepidoo-contracts 0.5.0. Both `OPENAPI_DOCS_USERNAME` and `OPENAPI_DOCS_PASSWORD` are required; if either is empty those routes are not mounted. Set them in the deployment secret. Do not commit them and do not put them in Helm values. The architecture job rejects a `FastAPI()` that does not import and call this function; that gap cannot be waived in `docs/architecture-baseline.txt`.
 - Do not log authorization headers, JWTs, passwords, client secrets or personal data.
 - Enforce tenant/organisation isolation in repositories and services, not only in UI filters.
 - Validate file paths, uploads, URLs and external payloads at trust boundaries.
