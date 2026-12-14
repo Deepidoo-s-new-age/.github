@@ -26,7 +26,7 @@ Services follow [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 - Code roots are `backend/` and `frontend/`. `frontend_working_directory` and `frontend_context` default to `frontend`. Do not set them on the caller.
 - `deepidoo-contracts` git tag **v0.4.0**. `deepilot` git tag **v0.2.0**. `@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`).
 - `route_prefix` is `/api/v1`. `telemetry_path` defaults to `/api/v1/health`. Do not set it on the caller.
-- Service and preview callers pin `ci-v1.0.26`. Library workflows that did not change inputs may stay on `ci-v1.0.25` until their next edit.
+- Service and preview callers pin `ci-v1.0.28`. Library workflows that did not change inputs may stay on `ci-v1.0.25` until their next edit.
 - Redis `>=8.0.1`. FastAPI `>=0.141.1`. Alembic `>=1.20`. npm and Node `>=22` for Vue and TypeScript.
 
 **Living docs:** [plans/CICD-PROGRESS.md](../../plans/CICD-PROGRESS.md),
@@ -43,7 +43,7 @@ Services follow [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 | **B — API only** | `platform-api` | Single FastAPI tree (`backend/` or repo root), one image, single promote |
 | **C — Business module** | A or B + `docs/module.yaml` | Same CI as A/B; Helm names follow `<module-id>-backend` / optional `frontend` |
 
-Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.26`**). Promote is an input of **`service.yml`** (`promote_service_id`, optional `sync_companions`), not a script copied into the service repo. Copy `ci-workflows/examples/service.yml` and `examples/preview-service.yml`.
+Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.28`**). Promote is an input of **`service.yml`** (`promote_service_id`, optional `sync_companions`), not a script copied into the service repo. Copy `ci-workflows/examples/service.yml` and `examples/preview-service.yml`.
 
 ## Hard rules
 
@@ -172,8 +172,8 @@ Clone `ci-workflows` when it is not next to the service repo. When the clone exi
 
 | Caller | Workflow | Tag |
 |---|---|---|
-| service CI | `service.yml` | `ci-v1.0.26` |
-| preview | `preview.yml` | `ci-v1.0.26` |
+| service CI | `service.yml` | `ci-v1.0.28` |
+| preview | `preview.yml` | `ci-v1.0.28` |
 | library test | `python-package.yml` | `ci-v1.0.25` |
 | library release | `python-release.yml` | `ci-v1.0.25` |
 | npm release | `js-package.yml` | `ci-v1.0.25` |
@@ -192,7 +192,7 @@ permissions:
 
 jobs:
   ci:
-    uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/service.yml@ci-v1.0.26
+    uses: Deepidoo-s-new-age/ci-workflows/.github/workflows/service.yml@ci-v1.0.28
     secrets:
       SCHEMAS_READ_TOKEN: ${{ secrets.SCHEMAS_READ_TOKEN }}
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -338,7 +338,7 @@ Run `helm-charts` CI locally if possible: helmfile render / kubeconform per repo
 
 Only if the module needs PR namespaces:
 
-1. **`preview.yml`** — copy `ci-workflows/examples/preview-service.yml`, set `service_id`, image names, `clone_deesplay`, and optional `build_frontend`; pin `@ci-v1.0.26`. Do not set `frontend_context`; the default is `frontend`. Do not copy the label `if`: `preview.yml` runs on the `preview` label, on `synchronize` while that label is present, or on `workflow_dispatch`. API-only callers leave `build_frontend` false. **Run workflow** must still add the `preview` label (`label` uses `!cancelled()` so a skipped frontend job does not skip it).
+1. **`preview.yml`** — copy `ci-workflows/examples/preview-service.yml`, set `service_id`, image names, `clone_deesplay`, and optional `build_frontend`; pin `@ci-v1.0.28`. Do not set `frontend_context`; the default is `frontend`. Do not copy the label `if`: `preview.yml` runs on the `preview` label, on `synchronize` while that label is present, or on `workflow_dispatch`. API-only callers leave `build_frontend` false. **Run workflow** must still add the `preview` label (`label` uses `!cancelled()` so a skipped frontend job does not skip it).
 2. **`argocd/apps/preview-applicationsets.yaml`** — new ApplicationSet (copy `preview-auth-service` block). Each preview namespace is a **preproduction lookalike**: Postgres, Redis, existing foundations at **companion** digests, PR service at **`head_sha`**, migrate+seed, in-cluster service URLs.
 3. **`environments/preview/companion-*.values.yaml`** — preproduction digest. The service caller sets `sync_companions: true` only when its images are in `PAIRS`; `service.yml` then runs `sync_companion_digests.py`.
 4. **`charts/preview-namespace/values.yaml`** / **`preview-sweeper`** — add repo name to allowed set; raise quota if the stack grows.
