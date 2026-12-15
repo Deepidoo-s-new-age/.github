@@ -5,6 +5,8 @@ La version anglaise est [CICD-PLAN.md](CICD-PLAN.md).
 
 Date d’inventaire : 9 octobre 2026. Revérifier le contenu d’un dépôt avant une phase qui le touche s’il n’est pas ouvert dans ce workspace.
 
+La norme vivante est [docs/MODULE-SKELETON.md](../docs/MODULE-SKELETON.md). Les paragraphes plus bas qui décrivent encore `frontend-web/`, un lien `file:` vers Deesplay ou `@deepidoo/deesplay` sont l’inventaire d’octobre. Ce ne sont pas les pins courants.
+
 ## 1. Objet
 
 Un seul pipeline pour chaque dépôt de `Deepidoo-s-new-age` :
@@ -20,7 +22,7 @@ Les dépôts de services testent et publient. Ils ne déploient pas.
 ## 2. Décisions figées
 
 1. **Registre.** Une image construite depuis un dépôt de cette organisation est `ghcr.io/deepidoo-s-new-age/<service>:<git-sha>`. Le workflow utilise le `GITHUB_TOKEN` de ce dépôt. Un dépôt qui arrivera plus tard depuis `Deepidoo` suit la même règle après le transfert.
-2. **Workflows.** Les workflows partagés vivent dans `Deepidoo-s-new-age/ci-workflows`, un dépôt qui ne contient que ces workflows. GitHub exige les fichiers sous `.github/workflows/` à l’intérieur de ce dépôt. Un appelant utilise `Deepidoo-s-new-age/ci-workflows/.github/workflows/<fichier>.yml@<tag>`. Ils visent la disposition de cette organisation (`backend/`, `frontend/` ou `frontend-web/`, `deepidoo-contracts`, FastAPI, Vue, uv). Les appelants sont des dépôts de `Deepidoo-s-new-age`. Les workflows refusent tout autre `github.repository_owner`. `Deepidoo-s-new-age/.github` garde le profil de l’organisation, les règles et ce plan.
+2. **Workflows.** Les workflows partagés vivent dans `Deepidoo-s-new-age/ci-workflows`, un dépôt qui ne contient que ces workflows. GitHub exige les fichiers sous `.github/workflows/` à l’intérieur de ce dépôt. Un appelant utilise `Deepidoo-s-new-age/ci-workflows/.github/workflows/<fichier>.yml@<tag>`. Ils visent la disposition de cette organisation (`backend/`, `frontend/`, `deepidoo-contracts`, FastAPI, Vue, uv). `frontend-web/` n'est pas un dossier de service. Les appelants sont des dépôts de `Deepidoo-s-new-age`. Les workflows refusent tout autre `github.repository_owner`. `Deepidoo-s-new-age/.github` garde le profil de l’organisation, les règles et ce plan.
 3. **Environnements.** `deepidoo-s-new-age/helm-charts` est la seule source pour la préproduction, la production et les environnements de courte durée. Ce dépôt n’existe pas encore. Les dépôts de services ne stockent pas de kubeconfig et n’exécutent pas `kubectl`.
 4. **Le même appelant pour chaque service.** `auth-service` n’est pas un pilote de déploiement à part. Il reçoit le même appelant mince que `platform-api` et les futurs modules.
 5. **Un digest avance.** La préproduction et la production exécutent le digest qui a été testé. La promotion ne reconstruit pas l’image.
@@ -129,13 +131,13 @@ Créer le dépôt `Deepidoo-s-new-age/ci-workflows` et y ajouter ces fichiers, p
 |---|---|
 | `.github/workflows/python-service.yml` | Pour un service FastAPI. `working_directory` par défaut : `backend`. Scan de secrets avec gitleaks 8.30.1 (`--no-git`). Cloner `Deepidoo-s-new-age/deepidoo-contracts` au chemin enregistré dans `uv.lock` (aujourd’hui `../../contracts` depuis `backend/`), avec `secrets.contracts_read_token` ou le `GITHUB_TOKEN` de l’appelant. `astral-sh/setup-uv@v10.2.0` avec uv `0.12.23` et Python 3.12. `uv sync --frozen --all-groups`, `ruff check`, `ruff format --check`, `pytest`. Exporter un fichier de requirements, retirer les lignes de chemin, lancer `pip-audit`. Pytest reçoit un env inerte : `JWT_SECRET=ci-test-secret`, `JWT_ISSUER=deepidoo-auth`, `AUTH_DATABASE_URL`, `WEBAPP_DATABASE_URL`, `REDIS_URL` sur localhost. Des inputs permettent de surcharger ces valeurs et de couper le checkout de contracts |
 | `.github/workflows/python-package.yml` | Les mêmes contrôles pour un package uv à la racine du dépôt. Pas de checkout de contracts. Utilisé par `deepidoo-contracts` |
-| `.github/workflows/vue-app.yml` | `working_directory` par défaut : `frontend-web`. Détecter npm, Yarn ou pnpm depuis le lockfile et installer en figé. Lancer `lint`, `typecheck` et `test` seulement quand `package.json` les définit. S’il n’y a pas de script `typecheck` et que `vue-tsc` est installé, lancer `vue-tsc --noEmit`. Lancer `dependency-cruiser` seulement quand un fichier de config existe. `npm audit --audit-level=high` (ou l’équivalent Yarn/pnpm). `run_build` vaut false par défaut |
+| `.github/workflows/vue-app.yml` | `working_directory` par défaut : `frontend`. Le gestionnaire est npm. Lancer `lint`, `typecheck` et `test` seulement quand `package.json` les définit. S’il n’y a pas de script `typecheck` et que `vue-tsc` est installé, lancer `vue-tsc --noEmit`. Lancer `dependency-cruiser` seulement quand un fichier de config existe. `npm audit --audit-level=high`. `run_build` vaut false par défaut |
 | `.github/workflows/js-package.yml` | Publier un package npm sur GitHub Packages à un tag `vX.Y.Z`. Le nom dans `package.json` est `@deepidoo-s-new-age/<nom>` et la version correspond au tag. `working_directory` par défaut : `.` ; deesplay utilise `packages/deesplay`. `install_directory` est le répertoire du lockfile, la racine du dépôt pour un workspace. Yarn Berry, Yarn classic, npm ou pnpm. `packages: write`. Sorties `name` et `version` |
 | `.github/workflows/image.yml` | Construire `ghcr.io/deepidoo-s-new-age/<image_name>:<git-sha>`. Refuser toute autre forme de nom d’image. Ne pas taguer `:latest`. Ne pas déployer. Contexte par défaut `backend/Dockerfile`, plateforme `linux/amd64`. Checkout de `deepidoo-contracts` dans `contracts/` et le passer comme contexte BuildKit nommé `contracts`, parce que les Dockerfiles actuels réécrivent la dépendance de chemin ainsi. L’input `push` vaut true par défaut. Sorties `image` et `digest`. `packages: write` sur ce workflow |
 | `.github/workflows/ci.yml` | Tourne sur `ci-workflows` : gitleaks, puis actionlint 1.7.12 |
 | `examples/python-service.yml` | Appelant de départ : test, puis image sur `main`, nom d’image laissé à `your-service` |
 | `examples/python-package.yml` | Appelant de départ pour un package uv |
-| `examples/vue-app.yml` | Appelant de départ avec `working_directory: frontend-web` |
+| `examples/vue-app.yml` | Appelant de départ. Le dossier UI par défaut est `frontend` |
 | `examples/js-package.yml` | Appelant de release pour deesplay : tag `vX.Y.Z`, `working_directory: packages/deesplay` |
 
 GitHub ne liste les templates de workflow d’organisation que depuis `Deepidoo-s-new-age/.github`. Ce plan garde les appelants de départ dans `ci-workflows/examples/`. Un nouveau service copie l’exemple qui lui correspond dans son propre répertoire `.github/workflows/`.

@@ -9,9 +9,9 @@ alwaysApply: false
 ## Rule
 
 - APIs are versioned under `/api/v1` in New Age. JSON DTO fields stay snake_case. TypeScript maps them to camelCase classes. Property names are American English. Keep legacy `/api/v4` integration explicit while `play` migrates.
-- Route handlers validate transport input and delegate business logic; they do not contain SQL or cross-service orchestration.
-- Use `api → services → repositories`; outbound HTTP belongs in `clients`.
-- Repositories are the only layer that queries owned persistence.
+- Route handlers validate transport input and call `app/services`. They do not contain SQL, and they do not call a repository or another module. This includes handlers that only need their own schema.
+- `app/services` calls one or more repositories and, when another module is required, `app/clients`. The service merges those results and does the work that is not a SQL filter. Outbound HTTP stays in `clients`.
+- Repositories are the only layer that queries owned persistence. A handler may receive a session through `Depends` and pass it to the service.
 - Use DTOs from `deepidoo-contracts` for shared core/auth resources; module DTOs stay local.
 - Never redefine a shared DTO to avoid updating its package version.
 - Breaking shared-contract changes require a major version and consumer migration.

@@ -5,7 +5,10 @@ Frozen on 9 Dec 2026, revised the same day. This file is the standard.
 `/wire-module-cicd`, `/add-compose-service`, `/propose-pr`, `/pr-automation`,
 `/setup-local`, `/new-project`, `/develop-feature`, and `/fix-issue` carry
 the same decisions. If a skill disagrees with this file, this file wins and
-the skill is updated in the same change.
+the skill is updated in the same change. A skill that is not in the repo yet
+does not waive this file. `/new-module` and `/wire-module-cicd` stop when the
+tree or the pins disagree with this file. The exception table below is the
+only waiver.
 
 ## Folders
 
@@ -41,6 +44,20 @@ A deployable service has exactly two code roots:
 layout. `platform-api` lives under `backend/` the same way. `scheduler`
 lives under `backend/` and `frontend/` the same way.
 
+## Request path
+
+Every route handler calls `app/services`. It does not call a repository,
+and it does not call another module. This holds when the handler only
+reads its own schema.
+
+`app/services` calls `app/repositories` for owned rows and `app/clients`
+for another module. A client calls that module's HTTP API. The service
+applies filters from that response, loads its own rows, and returns the
+merged result to the handler. SQL stays in the repository. A handler may
+receive a database session through `Depends` and pass it to the service.
+
+`GET /api/v1/health` stays in the handler. It does not read the database.
+
 Libraries are not services. `deepidoo-contracts` and `deepilot` stay
 `src/<package>`. `deesplay` stays `packages/deesplay`.
 
@@ -75,12 +92,12 @@ A group written `prefix: /health` is therefore `/api/v1/health`.
 | deepidoo-contracts | git tag `v0.5.0`, extra `auth,fastapi,httpx` when the service needs them |
 | deepilot | git tag `v0.2.0` |
 | Deesplay | `@deepidoo-s-new-age/deesplay` version `1.2.1` |
-| vue | `^3.5.28` |
+| vue | `^3.5.42` |
 | vue-router | `^5.0.4` |
 | pinia | `^3.0.4` |
 | vuetify | `^3.11.8` |
-| vite | `^7.3.1` |
-| typescript | `^5.9.3` |
+| vite | `^8.4.2` |
+| typescript | `~6.0.2` |
 | Node | `>=22` on every Vue app and every TypeScript package |
 | Package manager | npm. One `package-lock.json`. No Yarn, no pnpm |
 | CI | every service caller pins `ci-v1.0.28` |

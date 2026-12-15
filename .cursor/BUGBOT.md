@@ -26,7 +26,8 @@ Applies when the repo is (or should be) a business module (e.g. `play_music_ai`)
 - Every backend `route_groups` entry needs `prefix`, `purpose` (1–2 sentences), `actors`, `access`, `source` (+ `downstream` when calling another service).
 - Every frontend `routes` entry needs `path`, `purpose`, `actors`, `api_groups`, `source`.
 - If a group is mixed or unprotected, say so (`mixed_by_endpoint`, `currently_unprotected`) — never invent stricter policy.
-- Module `frontend-web/` is a production client when present; `playdoo` is not the mandatory shell for every module.
+- Module `frontend/` is the production client when present. `frontend-web/` is not a folder name. `playdoo` is not the mandatory shell for every module.
+- A business module matches `docs/MODULE-SKELETON.md`: plural backend layers, `alembic/` beside `app`, routes under `/api/v1`, `GET /api/v1/health`, `deepidoo-contracts` v0.5.0, `deepilot` v0.2.0, `@deepidoo-s-new-age/deesplay@1.2.1` via `setupDeesplay`, service caller `ci-v1.0.28`. The exception table in that file is the only waiver.
 - When the PR changes routes, scopes, deps or owned data: **update `docs/module.yaml` on the same PR branch**.
 
 ## By repository type

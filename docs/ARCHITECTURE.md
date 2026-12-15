@@ -110,7 +110,7 @@ Référence normative : [`docs/rules/RULE-GLOBAL-STACK.mdc`](rules/RULE-GLOBAL-S
 - Les contrats transverses **et** la validation JWT vont dans `contracts`, pas en duplication
 dans les services.
 - L’**émission** JWT et les ACL Casbin relèvent de `auth-service`.
-- La logique métier reste dans le module concerné.
+- La logique métier reste dans le module concerné. Un handler appelle `app/services`. Le service appelle les repositories du module et, s'il lui faut un autre module, un client HTTP. Il fusionne les résultats avant de répondre au handler. Cela vaut aussi pour une lecture qui ne sort pas du schéma du module.
 - Aucun accès direct à la base d’un autre service.
 - Aucun secret partagé dans le code ou les fichiers versionnés (`JWT_SECRET` via env).
 - Les échanges inter-services utilisent des APIs et des identifiants UUID.
@@ -180,7 +180,7 @@ New Age                        ← ensemble de dépôts, pas un monorepo de buil
     │   ├── api/               ← routes music_ai
     │   ├── core/deps.py       ← validate JWT user + music_ai:* + bind Bearer
     │   └── services/          ← platform_catalog_client (appel platform-api)
-    └── frontend-web/          ← login → auth-service en direct
+    └── frontend/              ← login → auth-service en direct
 ```
 
 ```mermaid
@@ -208,7 +208,7 @@ Flux actuel :
 sequenceDiagram
   autonumber
   actor U as Utilisateur
-  participant FE as frontend-web<br/>play_music_ai
+  participant FE as frontend<br/>play_music_ai
   participant AS as auth-service
   participant R as Redis<br/>jti allowlist
   participant API as play_music_ai API

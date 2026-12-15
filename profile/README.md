@@ -43,7 +43,7 @@ Une nouvelle route sans mise à jour de ce YAML n’est pas complète.
 
 ## Frontends
 
-- Un module peut avoir `frontend-web/` : c’est **son** client (qualité production).
+- Un module peut avoir `frontend/` : c’est **son** client (qualité production). Le squelette figé est `docs/MODULE-SKELETON.md`.
 - `play` / `playdoo` n’est pas le shell obligatoire de tous les modules.
 
 ## Développer

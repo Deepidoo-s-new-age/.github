@@ -6,7 +6,7 @@ Canonical implementations: **`auth-service`** (profile A), **`platform-api`** (p
 
 | Path | Purpose |
 |---|---|
-| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.28`, passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Inputs: `sonar`, `frontend_app`, `frontend_clone_deesplay`, `frontend_mount_secret: false`, `promote_service_id: auth-service`, `sync_companions: true`. The UI directory and the health path are the workflow defaults (`frontend`, `/api/v1/health`). |
+| `.github/workflows/ci.yml` | One job `ci` → `service.yml` `@ci-v1.0.28`, passing `SCHEMAS_READ_TOKEN`, `SONAR_TOKEN`, and `HELM_CHARTS_TOKEN` by name. Inputs: `sonar`, `frontend_app`, `frontend_clone_deesplay: false`, `frontend_mount_secret: true`, `promote_service_id: auth-service`, `sync_companions: true`. The UI directory and the health path are the workflow defaults (`frontend`, `/api/v1/health`). |
 | `sonar-project.properties` | Repository root. `projectKey` `auth-service`. Sources `backend/app,frontend/src`. Coverage `backend/coverage.xml`. `sonar` `working_directory` is `backend` |
 | `.github/workflows/preview.yml` | Thin caller → `ci-workflows` `preview.yml` (`ci-v1.0.28`). The label guard lives in the reusable workflow |
 | `backend/pyproject.toml` | `deepilot`, contracts git pin, ruff, import-linter |
@@ -19,7 +19,7 @@ Canonical implementations: **`auth-service`** (profile A), **`platform-api`** (p
 | `docs/openapi.json` | Committed OpenAPI |
 | `docs/architecture-baseline.txt` | Waived routes until YAML complete |
 | `frontend/Dockerfile` | `nginx:1.30.6-alpine3.24` + `apk upgrade`; SPA + proxy `/v1` |
-| `frontend/.npmrc` | `legacy-peer-deps` for the `file:` deesplay dependency; no npm token in the image |
+| `frontend/.npmrc` | Registry auth for `@deepidoo-s-new-age/deesplay@1.2.1`. No `file:` link. No npm token committed in the image |
 | `CODEOWNERS` | Review ownership |
 | `renovate.json` | Dependency bot scope |
 
@@ -133,7 +133,7 @@ DEEPILOT_SERVICE_NAME=ci DEEPILOT_ENVIRONMENT=ci \
   uv run python -m deepilot.probe app.main:app
 ```
 
-Failures: missing dependency, no `install()`, no span/log on `GET /health` (default path).
+Failures: missing dependency, no `install()`, no span/log on `GET /api/v1/health` (default path).
 
 Implementation: `deepilot/src/deepilot/probe.py`.
 
@@ -185,7 +185,10 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] `deepidoo-contracts` git tag `v0.5.0` (same tag as `auth-service` and `platform-api`)
 - [ ] one caller job `ci`; Dockerfile path matches `backend_context` or `working_directory`
 - [ ] `promote_service_id` is set; `sync_companions` only for companion `PAIRS`
-- [ ] frontend directory is `frontend` and depends on `@deepidoo-s-new-age/deesplay@1.2.1` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). `frontend_mount_secret` matches the Dockerfile (`npm_token`, `github_token`, or false)
+- [ ] Tree matches MODULE-SKELETON.md: plural `backend/app` layers, `alembic/` beside `app`, `frontend/` or no UI. Caller does not set `frontend_working_directory`, `frontend_context`, or `telemetry_path`
+- [ ] `GET /api/v1/health` does not touch the database. Helm probes use that path
+- [ ] hatchling, Ruff `E,F,I,UP,B,SIM`, and the skeleton package floors
+- [ ] frontend directory is `frontend`, shell is `src/layouts/AppShell.vue`, entry calls `setupDeesplay`, and the app depends on `@deepidoo-s-new-age/deesplay@1.2.1` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`)
 - [ ] values use digests, never `:latest`
 - [ ] companion `PAIRS` updated only when other previews run this image
 - [ ] coverage-baseline.txt

@@ -14,7 +14,7 @@ A route handler that imports the SQLAlchemy session and writes SQL breaks layeri
 
 Phase 5, inside `python-service.yml`, after a config exists in the service. Contracts to encode (per service), for example:
 
-- route modules do not import the DB session; repositories do.
+- route modules do not import repositories or another module's client; they call services. Repositories own SQL.
 
 Existing violations go in a baseline so the first day is not a rewrite. New violations fail.
 

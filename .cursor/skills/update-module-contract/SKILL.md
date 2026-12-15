@@ -19,7 +19,8 @@ Détail : [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 - `route_prefix` vaut `/api/v1`. Un groupe `prefix: /health` décrit `GET /api/v1/health`.
 - L'UI est `frontend/`. Il n'y a pas de `frontend-web/`.
 - `shared_contracts` vaut `deepidoo-contracts`.
-- `design_mode` reste explicite.
+- `design_mode` reste explicite : `null` ou `frontend_only`.
+- Un contrat qui décrit un préfixe, un dossier ou un pin contraire au squelette ne se merge pas. Le YAML suit le code seulement quand le code est déjà dans le tableau d'exceptions du squelette.
 
 ## Quand l'utiliser
 
