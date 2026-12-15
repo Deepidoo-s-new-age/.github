@@ -27,13 +27,13 @@ Appliquer [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Ne pas ro
 
 - Dossiers d'un service : `backend/` et, s'il a une UI, `frontend/`. Pas de `frontend-web/`. Pas de `src/<service>/`.
 - `route_prefix: /api/v1`. Sonde `GET /api/v1/health`. Le workflow sonde `/api/v1/health` par défaut.
-- `deepidoo-contracts` **v0.4.0**, `deepilot` **v0.2.0**, `@deepidoo-s-new-age/deesplay@1.2.0`. Ces tags sont créés avant de merger un module qui les épingle.
+- `deepidoo-contracts` **v0.5.0**, `deepilot` **v0.2.0**, `@deepidoo-s-new-age/deesplay@1.2.1`. Ces tags sont créés avant de merger un module qui les épingle.
 - npm, Node `>=22`. FastAPI `>=0.141.1`. Alembic `>=1.20`. Redis `>=8.0.1` dès que Redis est une dépendance.
 - Ruff : line-length 100, select `E,F,I,UP,B,SIM`. ESLint : la config Deesplay (`eslint.config.ts`), script `lint`.
 - Chaque app Vue appelle `setupDeesplay` depuis `@deepidoo-s-new-age/deesplay/plugins`. Cet appel installe Chart.js, dayjs, vue-i18n et Vuetify.
 - TanStack Query sur un module neuf. Ne pas l'ajouter à un service qui ne l'utilise pas.
 - TS/Vue en camelCase. Python et JSON DTO en snake_case. Le front mappe les DTO vers des classes camelCase. Propriétés en anglais américain.
-- CI : les défauts sont `frontend` et `/api/v1/health`. Un appelant ne repasse pas ces inputs. Le pin est `ci-v1.0.26`.
+- CI : les défauts sont `frontend` et `/api/v1/health`. Un appelant ne repasse pas ces inputs. Le pin est `ci-v1.0.28`.
 - Exceptions : historique DuckDB de messaging. Vitamin (`@vtmn-play`) uniquement pour deepipush. Librairies : `src/<paquet>` ou `packages/deesplay`.
 
 ## Principes

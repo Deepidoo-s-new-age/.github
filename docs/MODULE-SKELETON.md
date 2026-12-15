@@ -72,9 +72,9 @@ A group written `prefix: /health` is therefore `/api/v1/health`.
 | uvicorn | `>=0.30` |
 | pytest | `>=9` and pytest-asyncio `>=0.24` |
 | ruff | `>=0.15`, line-length 100, select `E,F,I,UP,B,SIM`, target `py312` |
-| deepidoo-contracts | git tag `v0.4.0`, extra `auth,fastapi,httpx` when the service needs them |
+| deepidoo-contracts | git tag `v0.5.0`, extra `auth,fastapi,httpx` when the service needs them |
 | deepilot | git tag `v0.2.0` |
-| Deesplay | `@deepidoo-s-new-age/deesplay` version `1.2.0` |
+| Deesplay | `@deepidoo-s-new-age/deesplay` version `1.2.1` |
 | vue | `^3.5.28` |
 | vue-router | `^5.0.4` |
 | pinia | `^3.0.4` |
@@ -83,11 +83,11 @@ A group written `prefix: /health` is therefore `/api/v1/health`.
 | typescript | `^5.9.3` |
 | Node | `>=22` on every Vue app and every TypeScript package |
 | Package manager | npm. One `package-lock.json`. No Yarn, no pnpm |
-| CI | every service caller pins `ci-v1.0.26` |
+| CI | every service caller pins `ci-v1.0.28` |
 
 `frontend_working_directory`, `frontend_context`, and `telemetry_path` are
 workflow defaults (`frontend`, `/api/v1/health`). Callers do not set them.
-Service callers pin `ci-v1.0.26`, the tag that carries these defaults.
+Service callers pin `ci-v1.0.28`, the tag that carries these defaults.
 Create that tag from `ci-workflows` `main` before merging a caller.
 
 An app `package.json` lists what the app imports. It does not copy
@@ -96,7 +96,7 @@ Deesplay's own dependency list (FullCalendar, TipTap, Maps, pdfjs).
 ## UI
 
 Deesplay is the only design system. Install
-`@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages
+`@deepidoo-s-new-age/deesplay@1.2.1` from GitHub Packages
 (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`). No
 `file:` link and no Git commit pin.
 
