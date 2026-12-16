@@ -23,17 +23,20 @@ basculer sur **`new-project`**.
 
 ## Squelette figé (2026-12-09)
 
-Appliquer [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Ne pas rouvrir ces décisions.
+Appliquer [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Ne pas rouvrir ces décisions. Avant de finir, comparer le dépôt à ce fichier. Un écart qui n'est pas dans son tableau d'exceptions arrête la skill : ne pas livrer un squelette « proche » et ne pas reporter l'écart.
 
 - Dossiers d'un service : `backend/` et, s'il a une UI, `frontend/`. Pas de `frontend-web/`. Pas de `src/<service>/`.
+- Chaque handler appelle `app/services`. Le service appelle `app/repositories` et, pour un autre module, `app/clients`. Le handler n'appelle ni un repository ni un autre module, y compris quand la donnée est seulement dans son schéma. `GET /api/v1/health` reste dans le handler.
 - `route_prefix: /api/v1`. Sonde `GET /api/v1/health`. Le workflow sonde `/api/v1/health` par défaut.
-- `deepidoo-contracts` **v0.4.0**, `deepilot` **v0.2.0**, `@deepidoo-s-new-age/deesplay@1.2.0`. Ces tags sont créés avant de merger un module qui les épingle.
-- npm, Node `>=22`. FastAPI `>=0.141.1`. Alembic `>=1.20`. Redis `>=8.0.1` dès que Redis est une dépendance.
-- Ruff : line-length 100, select `E,F,I,UP,B,SIM`. ESLint : la config Deesplay (`eslint.config.ts`), script `lint`.
-- Chaque app Vue appelle `setupDeesplay` depuis `@deepidoo-s-new-age/deesplay/plugins`. Cet appel installe Chart.js, dayjs, vue-i18n et Vuetify.
+- Un appel vers platform-api, auth-service, scheduler ou un autre module utilise le `/api/v1` de ce service. L'URL de base est l'origine seule. Le chemin et la méthode viennent des routes du service appelé. Une lecture catalogue est `GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`. `downstream` dans `docs/module.yaml` porte ce même chemin.
+- `deepidoo-contracts` **v0.5.0**, `deepilot` **v0.2.0**, `@deepidoo-s-new-age/deesplay@1.2.1`. Ces tags sont créés avant de merger un module qui les épingle.
+- Build hatchling. Python `>=3.12`. FastAPI `>=0.141.1`. Alembic `>=1.20` dans `backend/alembic/`. SQLAlchemy `>=2.0.51`. asyncpg `>=0.31.0` si Postgres est async. Redis `>=8.0.1` dès que Redis est une dépendance. uvicorn `>=0.30`. pytest `>=9` et pytest-asyncio `>=0.24`.
+- Ruff `>=0.15`, line-length 100, target `py312`, select `E,F,I,UP,B,SIM`. `B008` est ignoré seulement dans `app/api/**/*.py`. ESLint : la config Deesplay (`eslint.config.ts`), script `lint` une fois qu'il sort à 0.
+- npm, un seul `package-lock.json`, Node `>=22`. Vue `^3.5.42`, vue-router `^5.0.4`, pinia `^3.0.4`, vuetify `^3.11.8`, vite `^8.4.2`, typescript `~6.0.2`. Ce sont les versions déjà installées par messaging et exigées par Deesplay 1.2.1.
+- Chaque app Vue importe `globals.scss` et appelle `setupDeesplay` depuis `@deepidoo-s-new-age/deesplay/plugins`. Vite charge `deesplay()` après le plugin Vue et pointe `vite-plugin-vuetify` vers `styles/settings.scss`. Le shell est `src/layouts/AppShell.vue`, l'accueil `src/views/HomeView.vue`.
 - TanStack Query sur un module neuf. Ne pas l'ajouter à un service qui ne l'utilise pas.
 - TS/Vue en camelCase. Python et JSON DTO en snake_case. Le front mappe les DTO vers des classes camelCase. Propriétés en anglais américain.
-- CI : les défauts sont `frontend` et `/api/v1/health`. Un appelant ne repasse pas ces inputs. Le pin est `ci-v1.0.26`.
+- CI : les défauts sont `frontend` et `/api/v1/health`. Un appelant ne repasse pas ces inputs. Le pin est `ci-v1.0.28`.
 - Exceptions : historique DuckDB de messaging. Vitamin (`@vtmn-play`) uniquement pour deepipush. Librairies : `src/<paquet>` ou `packages/deesplay`.
 
 ## Principes
@@ -70,7 +73,7 @@ Appliquer [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Ne pas ro
 | `.github/workflows/ci.yml` | Un job `ci` vers `service.yml` |
 | `.github/workflows/preview.yml` | Un job `preview` vers `preview.yml` |
 | `sonar-project.properties` | Projet SonarQube à la racine, avec `sonar: true` |
-| Baseline CI | Projet uv, `deepilot`, `GET /health`, Dockerfiles. Pas de routes métier |
+| Baseline CI | Projet uv, `deepilot`, `GET /api/v1/health`, Dockerfiles. Pas de routes métier |
 
 Ne pas générer de logique métier, de déploiement Helm, de migration réelle, de
 scopes dans `auth-service` ou d'intégration dans un autre dépôt sans demande
@@ -173,15 +176,18 @@ explicitement donnée. Ne proposer aucun second système d'identité.
 
 ### 3.3 `platform-api`
 
-- domaines, routes `/v1`, schémas et opérations déjà disponibles ;
+- domaines, routes `/api/v1`, schémas et opérations déjà disponibles ;
 - données core utiles au module ;
 - scopes et modes d'appel requis ;
 - manques éventuels entre le besoin métier et l'API existante.
 
 Toute donnée core existante doit rester propriété de `platform-api` et être
-consommée via HTTP avec un identifiant stable. Si `platform-api` ne fournit pas
-encore l'opération nécessaire, documenter une évolution proposée de
-`platform-api` ; ne pas contourner par SQL ni dupliquer la donnée maîtresse.
+consommée via HTTP avec un identifiant stable. Le client reprend le préfixe
+`/api/v1` publié par platform-api. `PLATFORM_API_BASE_URL` est l'origine.
+Une lecture catalogue est `GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`.
+Si `platform-api` ne fournit pas encore l'opération nécessaire, documenter une
+évolution proposée de `platform-api` ; ne pas contourner par SQL ni dupliquer
+la donnée maîtresse.
 
 ### 3.4 Autre module explicitement cité
 
@@ -189,7 +195,7 @@ Uniquement si le prompt initial nomme un autre module :
 
 1. lire son `docs/module.yaml` ;
 2. vérifier ses APIs et données possédées ;
-3. documenter l'appel HTTP et les identifiants stables nécessaires.
+3. documenter l'appel HTTP sur le `/api/v1` de ce module et les identifiants stables nécessaires.
 
 Si aucun autre module n'est cité, ne pas explorer les modules existants. Une
 dépendance potentielle peut être proposée, clairement marquée « à confirmer ».
@@ -328,7 +334,7 @@ supplémentaire (`app/worker/` pour Celery) est permis. Les noms de couches
 figés ne se renomment pas.
 
 Pas de routes métier ni d'écrans produit. La baseline exigée par le pipeline
-(projet uv, `GET /health`, Dockerfiles, callers) est générée ici. Les écrans
+(projet uv, `GET /api/v1/health`, Dockerfiles, callers) est générée ici. Les écrans
 Vue restent hors de cette étape.
 
 ### 6.2 `docs/module.yaml`
@@ -412,13 +418,16 @@ restent la suite optionnelle.
 - [ ] Aucun autre module inspecté sans mention explicite dans le prompt initial.
 - [ ] Données auth attribuées à `auth-service` par défaut.
 - [ ] Données core consommées via `platform-api`, sans duplication maîtresse.
+- [ ] Chaque client vers un autre service New Age préfixe le chemin par `/api/v1`. L'URL de base est l'origine. Le chemin et la méthode sont ceux du service appelé. `downstream` reprend ce chemin.
 - [ ] `module.yaml` conforme au template et honnête sur l'état courant.
 - [ ] `technical-design.md` contient propriété, réutilisation, architecture et plan.
 - [ ] Structure minimale cohérente avec la recommandation validée.
 - [ ] `.github/workflows/ci.yml` appelle `service.yml` avec un job `ci` et les trois secrets nommés. Pas de `secrets: inherit`.
 - [ ] `sonar-project.properties` est à la racine dans le même commit que `sonar: true`.
 - [ ] `.github/workflows/preview.yml` appelle `preview.yml` avec un job `preview`.
-- [ ] La baseline CI (uv, deepilot, `/health`, Dockerfiles) est présente, sans route métier.
+- [ ] La baseline CI (uv, deepilot, `GET /api/v1/health` sans base, Dockerfiles) est présente, sans route métier.
+- [ ] L'arborescence est celle de MODULE-SKELETON.md : couches plurielles sous `backend/app`, `alembic/` à côté de `app`, `frontend/` seulement s'il y a une UI. `design_mode` est `null` ou `frontend_only`.
+- [ ] Les pins Python et npm sont ceux du squelette (hatchling, Ruff `E,F,I,UP,B,SIM`, contracts v0.5.0, deepilot v0.2.0, Deesplay 1.2.1). Le caller ne pose pas `frontend_working_directory`, `frontend_context` ni `telemetry_path`.
 - [ ] Aucun secret, chart Helm ou permission externe généré. `helm-charts` n'est pas modifié.
 
 ## Suite optionnelle
@@ -449,7 +458,10 @@ restent la suite optionnelle.
 - ❌ `secrets: inherit` dans un caller
 - ❌ `sonar: true` sans `sonar-project.properties` à la racine
 - ❌ Dossier `frontend-web/` ou paquet Python `src/<service>/` pour un service
-- ❌ Préfixe autre que `/api/v1` sur un service
+- ❌ Préfixe autre que `/api/v1`, ou une sonde autre que `GET /api/v1/health`
+- ❌ Appeler platform-api, auth-service, scheduler ou un module sur un chemin `/v1/...`
+- ❌ Couches au singulier (`model`, `schema`, `service`, `repository`) ou Alembic ailleurs que dans `backend/alembic/`
+- ❌ Caller qui redéfinit `frontend_working_directory`, `frontend_context` ou `telemetry_path`
 - ❌ Deesplay en `file:` ou en commit Git, Yarn, ou un second design system hors Vitamin de deepipush
 - ❌ Une application Helm sur une vague antérieure au seed (migrate 1, seed 2, application 3)
 - ❌ Copier `protect_openapi_docs` dans le module (`app/core/openapi_docs.py`)

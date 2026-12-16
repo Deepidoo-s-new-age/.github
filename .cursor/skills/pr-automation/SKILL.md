@@ -20,7 +20,7 @@ Follow this order. Do not skip Talkspirit when the run completes successfully
 2. Read `.cursor/BUGBOT.md` in the repo.
 3. Read applicable `.cursor/rules/*.mdc` if present (IDE rules — still useful for this agent).
 4. Module? → also read `docs/module.yaml` when it exists, and [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
-5. On a business module, flag drift from that skeleton (layout, `/api/v1`, `GET /api/v1/health`, `deepidoo-contracts` v0.4.0, `deepilot` v0.2.0, `@deepidoo-s-new-age/deesplay@1.2.0` via `setupDeesplay`, service callers `ci-v1.0.26`). Do not flag auth-service `frontend/` or scheduler `frontend/` as violations. Do not rewrite the module to match the skeleton unless the PR already does that work.
+5. On a business module, skeleton drift is a blocking review finding: plural layers, `alembic/` beside `app`, `/api/v1`, `GET /api/v1/health`, hatchling, Ruff `E,F,I,UP,B,SIM`, `deepidoo-contracts` v0.5.0, `deepilot` v0.2.0, `@deepidoo-s-new-age/deesplay@1.2.1` via `setupDeesplay`, `src/layouts/AppShell.vue`, service callers `ci-v1.0.28`. The exception table in MODULE-SKELETON.md is the only waiver. Do not treat auth-service's admin UI or scheduler `frontend/` as a module-shell violation. Do not rewrite the module inside this review unless the PR already does that work.
 
 ## Step 1 — Validate rules
 

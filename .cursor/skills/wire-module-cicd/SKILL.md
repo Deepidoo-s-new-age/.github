@@ -21,13 +21,15 @@ Run **`design-module`** first when the goal is UI only.
 
 ## Frozen skeleton (2026-12-09)
 
-Services follow [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
+Services follow [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Stop before the pull request if the tree or the pins disagree with that file. The exception table in the skeleton is the only waiver. Do not leave singular layer names, a `migrations/` directory, `frontend-web/`, a `file:` Deesplay link on a business module, or a probe other than `GET /api/v1/health`.
 
-- Code roots are `backend/` and `frontend/`. `frontend_working_directory` and `frontend_context` default to `frontend`. Do not set them on the caller.
-- `deepidoo-contracts` git tag **v0.4.0**. `deepilot` git tag **v0.2.0**. `@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`).
+- Code roots are `backend/` and `frontend/`. Plural layers under `backend/app` (`api`, `clients`, `core`, `db`, `models`, `repositories`, `schemas`, `services`) and `backend/alembic/`. `frontend_working_directory` and `frontend_context` default to `frontend`. Do not set them on the caller.
+- `deepidoo-contracts` git tag **v0.5.0**. `deepilot` git tag **v0.2.0**. `@deepidoo-s-new-age/deesplay@1.2.1` from GitHub Packages (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`).
 - `route_prefix` is `/api/v1`. `telemetry_path` defaults to `/api/v1/health`. Do not set it on the caller.
+- Calls to platform-api, auth-service, scheduler, or another module use that service's `/api/v1` prefix. `PLATFORM_API_BASE_URL` and `AUTH_SERVICE_URL` are origins. Copy the path and the HTTP method from the callee's routers or OpenAPI. A catalogue read is `GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`. `downstream` in `docs/module.yaml` uses that same path.
 - Service and preview callers pin `ci-v1.0.28`. Library workflows that did not change inputs may stay on `ci-v1.0.25` until their next edit.
-- Redis `>=8.0.1`. FastAPI `>=0.141.1`. Alembic `>=1.20`. npm and Node `>=22` for Vue and TypeScript.
+- Redis `>=8.0.1`. FastAPI `>=0.141.1`. Alembic `>=1.20`. SQLAlchemy `>=2.0.51`. uvicorn `>=0.30`. pytest `>=9` and pytest-asyncio `>=0.24`. Build is hatchling. Ruff select is `E,F,I,UP,B,SIM`, with `B008` ignored only on `app/api/**/*.py`.
+- Vue `^3.5.42`, vue-router `^5.0.4`, pinia `^3.0.4`, vuetify `^3.11.8`, vite `^8.4.2`, typescript `~6.0.2`. npm, one `package-lock.json`, Node `>=22`. The shell is `src/layouts/AppShell.vue`. The home view is `src/views/HomeView.vue`. The entry calls `setupDeesplay` and Vite loads `deesplay()`.
 
 **Living docs:** [plans/CICD-PROGRESS.md](../../plans/CICD-PROGRESS.md),
 [ci-workflows/README.md](https://github.com/Deepidoo-s-new-age/ci-workflows/blob/main/README.md),
@@ -50,7 +52,7 @@ Previews use **`ci-workflows` `preview.yml`** (pin **`ci-v1.0.28`**). Promote is
 1. Organization **`Deepidoo-s-new-age`** only — reusable workflows refuse other owners.
 2. Pin the latest `ci-workflows` tag on every reusable workflow this caller uses. Never `@main`. That tag's defaults are `frontend` and `/api/v1/health`. A caller does not repeat `frontend_working_directory`, `frontend_context`, or `telemetry_path`. The tag is created on `ci-workflows` `main` with **Actions → Tag ci release**. A caller that names the tag fails until the tag exists. `ci-v1.0.25` still has the previous defaults.
 3. **`deepilot`** git tag **`v0.2.0`** in `[project].dependencies`, not dev-only. `0.1.6` crashes when `httpx` is absent. CI runs `python -m deepilot.probe`.
-4. **`deepidoo-contracts`** git tag **`v0.4.0`** (the tag `auth-service` and `platform-api` pin). Do not copy `v0.3.0`, `v0.2.0`, or `v0.1.0` from older notes.
+4. **`deepidoo-contracts`** git tag **`v0.5.0`** (the tag `auth-service` and `platform-api` pin). Do not copy `v0.3.0`, `v0.2.0`, or `v0.1.0` from older notes.
 5. **`docs/module.yaml`** filled for business modules; architecture job compares routes. If `design_mode: frontend_only`, stop. Do not add backend, images, or Helm until the user clears that flag.
 6. **No secrets in git** — inert placeholders in values; real JWT via `runtime-env` in prod.
 7. **Deployments only in `helm-charts`** — service repos push images + open digest PRs, never `kubectl`. Delete a repo-local `docker-compose.yml` and any Helm chart inside the module repo once `helm-charts` owns them (`local/` for Docker Compose, `environments/` for the cluster).
@@ -71,10 +73,10 @@ Do this before phase 1 when the repo already has code and is not on this plan:
 
 1. Read `docs/module.yaml`. `design_mode: frontend_only` stops the rest of this skill.
 2. Inventory and remove, in the same change, the old pipeline: extra workflows, a second image publisher, a repo `docker-compose.yml`, and in-repo Helm. Deploys stay in `helm-charts`.
-3. Match the tree to the workflows. `image.yml` builds `<context>/Dockerfile` unless `dockerfile` is set, and that path must end with `Dockerfile`. UI is `frontend`. Set `vue-app` `working_directory`, the image `context`, and preview `frontend_context` to `frontend`.
-4. BuildKit secret id must match the Dockerfile. On the service caller, `frontend_secret_id` defaults to `github_token` and `frontend_mount_secret` defaults to true. Set `frontend_mount_secret: false` when the Dockerfile mounts no secret. A `file:` dependency on deesplay sets `frontend_clone_deesplay: true` and preview `clone_deesplay: true`. That is the auth-service admin UI only. A new business module does not add a `file:` dependency. A UI that does not use deesplay leaves both false. Do not copy the Trivy, syft, or cosign steps into the caller.
+3. Match the tree to the workflows and to MODULE-SKELETON.md. `image.yml` builds `<context>/Dockerfile` unless `dockerfile` is set, and that path must end with `Dockerfile`. UI is `frontend`. Leave `frontend_working_directory`, `frontend_context`, and `telemetry_path` unset so the workflow defaults apply. Rename `frontend-web/` to `frontend/` and singular packages to the plural layers in the same change.
+4. BuildKit secret id must match the Dockerfile. On the service caller, `frontend_secret_id` defaults to `github_token` and `frontend_mount_secret` defaults to true. A business-module UI installs `@deepidoo-s-new-age/deesplay@1.2.1` from GitHub Packages: `frontend_clone_deesplay: false` and `frontend_mount_secret: true`. A `file:` dependency is the auth-service admin UI only. Do not copy the Trivy, syft, or cosign steps into the caller.
 5. Bootstrap gates from the current tree, in order. Measure coverage and commit `coverage-baseline.txt` before `coverage_source`. Put every existing route in `docs/module.yaml` or `docs/architecture-baseline.txt` before the architecture job is required. Commit `docs/openapi.json` from the generator the architecture workflow runs. Fix `pip-audit` and Semgrep by bumping dependencies. Do not disable the security job. Add import-linter only when the boundaries already pass.
-6. Wire runtime env the charts need: in-cluster URLs for auth-service and platform-api, JWT via `deepidoo-contracts`, the module Postgres schema, the Redis DB index, and `DEEPILOT_*`. `GET /health` must answer without a database. An empty digest must skip the release (same pattern as the frontend chart) so the first Argo sync is not a crash.
+6. Wire runtime env the charts need: in-cluster URLs for auth-service and platform-api, JWT via `deepidoo-contracts`, the module Postgres schema, the Redis DB index, and `DEEPILOT_*`. Those URLs are origins. Every client path starts with `/api/v1` and matches the callee's route and method (`GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`). `GET /api/v1/health` must answer without a database. Helm HTTP probes use that path. An empty digest must skip the release (same pattern as the frontend chart) so the first Argo sync is not a crash.
 7. Copy migrate and seed blocks only when the image contains those commands.
 8. A new preview needs the repo in `PREVIEW_REPOS`, the sweeper ConfigMap (re-embed `tools/preview_sweeper.py`), an ApplicationSet, and a quota check. Foundations at companion digests; this service at `head_sha`.
 9. If the old caller has a sonar job, run `test -f sonar-project.properties` at the repository root before keeping `sonar: true`. Create that file in the same commit when it is missing. Do not enable the flag alone.
@@ -140,7 +142,7 @@ If the first scan says `SONAR_TOKEN` or `SONAR_HOST_URL` is empty, the organizat
 In the directory that holds `pyproject.toml` + `uv.lock` (usually `backend/`):
 
 - Python **3.12**, **uv** `0.12.23`, `uv sync --frozen --all-groups` locally.
-- **`deepidoo-contracts`** git tag **`v0.4.0`** in `pyproject.toml` / lock (not an editable path in the prod image).
+- **`deepidoo-contracts`** git tag **`v0.5.0`** in `pyproject.toml` / lock (not an editable path in the prod image).
 - **Ruff** + **pytest**; optional **`[tool.importlinter]`** (see `auth-service` `pyproject.toml`).
 - **`coverage-baseline.txt`** — one decimal floored % from a local run; commit it **before** setting `coverage_source`, or the first CI run fails the ratchet.
 - **`.env.example`** with inert URLs and `DEEPILOT_*` variables documented.
@@ -208,13 +210,13 @@ jobs:
 - `working_directory`: `backend` (default) or `.`
 - `coverage_source: app` when the ratchet is ready
 - `checkout_contracts`: default false, for a lockfile that installs contracts from a git tag
-- `telemetry_app` / `telemetry_path` when the application or the health path differs
+- Do not set `telemetry_path`. The probe is `GET /api/v1/health`. Set `telemetry_app` only when the ASGI symbol is not `app.main:app` (Deep Desk serves Socket.IO as `app` and the FastAPI app as `api`)
 - `webapp_database_url` when pytest needs a different inert URL
 - `sonar: true` to import coverage. `sonar_working_directory` when that directory differs from `working_directory`
 - `backend_image_name`: GHCR image name
 - `frontend_app: true` and `frontend_image_name` when the Vue app is tested and published
 - Do not set `frontend_working_directory` or `frontend_context`. The default is `frontend`.
-- `frontend_clone_deesplay: false` and `frontend_mount_secret: true` for a new module, which installs `@deepidoo-s-new-age/deesplay@1.2.0` from GitHub Packages. The Vue entry calls `setupDeesplay`. Do not copy `deepipush`'s Git commit pin
+- `frontend_clone_deesplay: false` and `frontend_mount_secret: true` for a new module, which installs `@deepidoo-s-new-age/deesplay@1.2.1` from GitHub Packages. The Vue entry calls `setupDeesplay`. Do not copy `deepipush`'s Git commit pin
 - `frontend_secret_id: npm_token` when the Dockerfile mounts an npm token (`messaging`)
 - `frontend_image_name` without `frontend_app` when the image is built but `vue-app` must not install (`deepipush`)
 - `promote_service_id`: helm-charts branch suffix `promote/<id>`. Required while `promote` stays true (the default). A push to `main` fails when it is empty
@@ -257,7 +259,7 @@ Libraries without FastAPI use **`python-package.yml`** — no deepilot probe.
 - Image name = `backend_image_name` / `frontend_image_name` (e.g. `auth-service-backend`).
 - `service.yml` pushes only on a push to `main`. A pull request builds without pushing.
 - Images wait for tests, architecture, security, and the Vue job when `frontend_app` is true. They do not wait for SonarQube.
-- Frontend image (profile A): set `frontend_image_name` on the same caller. `auth-service` sets `frontend_context: frontend`, `frontend_clone_deesplay: true`, `frontend_mount_secret: false`. A UI that installs from GitHub Packages keeps `frontend_mount_secret: true` and sets `frontend_secret_id` to the id the Dockerfile mounts (`github_token` or `npm_token`).
+- Frontend image (profile A): set `frontend_image_name` on the same caller. Do not set `frontend_context`. `frontend_clone_deesplay` stays false and `frontend_mount_secret` stays true, including on auth-service. Set `frontend_secret_id` to the id the Dockerfile mounts (`github_token` or `npm_token`).
 - The image workflow inside `service.yml` runs Trivy, syft, and cosign after the build. Trivy fails HIGH/CRITICAL findings that have a vendor fix (`--ignore-unfixed`). Upgrade OS packages in the Dockerfile (`apt-get upgrade` or `apk upgrade`) so fixed packages are not left in the base layer. A repository-root `.trivyignore` replaces the action default. syft writes a CycloneDX SBOM and does not fail the job. cosign signs the digest only when the image is pushed.
 - Do not vendor the supply-chain script or call `.github/actions/supply-chain-image` from the service repo. A relative action path resolves in the caller, which has no such action.
 
@@ -376,7 +378,9 @@ Run **`add-compose-service`** to add API/UI to `helm-charts/local/docker-compose
 | Image on `main` | GHCR tag = git sha |
 | Promote PR | Opened in `helm-charts` with digest |
 | Argo sync | Application Healthy after merge |
-| `/health` via Ingress | 200 |
+| `GET /api/v1/health` via Ingress | 200, and the handler does not touch the database |
+| Other New Age services | Clients call platform-api, auth-service, scheduler, and other modules at `/api/v1/...` on an origin base URL. The path and method match the callee |
+| Skeleton | Tree and pins match MODULE-SKELETON.md, or the diff is one of that file's exceptions |
 | Grafana Service dashboard | `service_name` dropdown lists the service after traffic |
 | Preview | Label `preview` → pr-* URL 200 (if enabled) |
 

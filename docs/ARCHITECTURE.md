@@ -110,7 +110,7 @@ Référence normative : [`docs/rules/RULE-GLOBAL-STACK.mdc`](rules/RULE-GLOBAL-S
 - Les contrats transverses **et** la validation JWT vont dans `contracts`, pas en duplication
 dans les services.
 - L’**émission** JWT et les ACL Casbin relèvent de `auth-service`.
-- La logique métier reste dans le module concerné.
+- La logique métier reste dans le module concerné. Un handler appelle `app/services`. Le service appelle les repositories du module et, s'il lui faut un autre module, un client HTTP. Il fusionne les résultats avant de répondre au handler. Cela vaut aussi pour une lecture qui ne sort pas du schéma du module.
 - Aucun accès direct à la base d’un autre service.
 - Aucun secret partagé dans le code ou les fichiers versionnés (`JWT_SECRET` via env).
 - Les échanges inter-services utilisent des APIs et des identifiants UUID.
@@ -134,10 +134,10 @@ Pour une évolution strictement métier, modifier uniquement le module concerné
 | Principe | État | Détail |
 |---|---|---|
 | `contracts` = validation JWT utilisateur (decode, claims, jti Redis) + helpers FastAPI | **OK** | `deepidoo_contracts.auth.tokens` + `auth.fastapi` |
-| `auth-service` = seul émetteur JWT (user + module), Casbin, refresh/revoke | **OK** | `/v1/auth/*`, `/v1/modules/{id}/token` |
+| `auth-service` = seul émetteur JWT (user + module), Casbin, refresh/revoke | **OK** | `/api/v1/auth/*`, `/api/v1/modules/{id}/token` |
 | Modules / platform-api valident le JWT **utilisateur** via contracts | **OK** | play_music_ai + platform-api |
 | Login front → auth-service ; scopes `music_ai:*` sur le module | **OK** | `VITE_AUTH_SERVICE_URL` + `deps.py` |
-| Catalogue module → lecture via platform-api (pas de FK SQL croisée) | **OK** | Bearer user forwardé vers `/v1/contents/music` |
+| Catalogue module → lecture via platform-api (pas de FK SQL croisée) | **OK** | Bearer user forwardé vers `/api/v1/contents/music` |
 | platform-api valide aussi les tokens **module** via `validate-module-token` | **OK** | `get_principal` : user (contracts) ou module (introspection) |
 | Token M2M module utilisé pour les appels catalogue (jobs / warmup) | **OK** | play_music_ai : JWT module prioritaire vers platform-api |
 | Aucun secret dans le code versionné | **OK** | variables d’environnement uniquement |
@@ -162,7 +162,7 @@ New Age                        ← ensemble de dépôts, pas un monorepo de buil
 │
 ├── auth-service/              ← seul émetteur d’identité
 │   └── app/
-│       ├── api/               ← /v1/auth, /v1/modules, /v1/me
+│       ├── api/               ← /api/v1/auth, /api/v1/modules, /api/v1/me
 │       ├── services/auth/     ← login, refresh, revoke, store jti
 │       ├── services/modules/  ← issue + validate-module-token
 │       ├── acl/               ← Casbin (policy, modules.csv)
@@ -170,7 +170,7 @@ New Age                        ← ensemble de dépôts, pas un monorepo de buil
 │
 ├── platform-api/              ← cœur produit (contents, orgs…)
 │   └── app/
-│       ├── api/               ← /v1/contents/music…
+│       ├── api/               ← /api/v1/contents/music…
 │       ├── domains/core/      ← logique métier core
 │       ├── core/deps.py       ← validate JWT user (contracts) + content:read
 │       └── db/                ← Postgres schéma core + Redis (même jti db)
@@ -180,7 +180,7 @@ New Age                        ← ensemble de dépôts, pas un monorepo de buil
     │   ├── api/               ← routes music_ai
     │   ├── core/deps.py       ← validate JWT user + music_ai:* + bind Bearer
     │   └── services/          ← platform_catalog_client (appel platform-api)
-    └── frontend-web/          ← login → auth-service en direct
+    └── frontend/              ← login → auth-service en direct
 ```
 
 ```mermaid
@@ -196,7 +196,7 @@ flowchart TB
   SCH -.->|import validate JWT| PLAT
   SCH -.->|import validate JWT| MOD
   AUTH -->|émet access_token| MOD
-  MOD -->|Bearer user forwardé<br/>GET /v1/contents/music| PLAT
+  MOD -->|Bearer user forwardé<br/>GET /api/v1/contents/music| PLAT
   AUTH -->|validate-module-token| PLAT
 ```
 
@@ -208,14 +208,14 @@ Flux actuel :
 sequenceDiagram
   autonumber
   actor U as Utilisateur
-  participant FE as frontend-web<br/>play_music_ai
+  participant FE as frontend<br/>play_music_ai
   participant AS as auth-service
   participant R as Redis<br/>jti allowlist
   participant API as play_music_ai API
   participant PA as platform-api
 
   U->>FE: login (username/password)
-  FE->>AS: POST /v1/auth/login
+  FE->>AS: POST /api/v1/auth/login
   AS->>AS: Casbin → scopes<br/>(ex. content:read, music_ai:write)
   AS->>R: SET auth:access:{jti}
   AS-->>FE: access_token + refresh_token
@@ -224,7 +224,7 @@ sequenceDiagram
   FE->>API: GET /api/... Authorization: Bearer access_token
   API->>API: deepidoo_contracts.validate<br/>+ require music_ai:read|write
   API->>R: EXISTS auth:access:{jti}
-  API->>PA: GET /v1/contents/music/{id}<br/>même Bearer
+  API->>PA: GET /api/v1/contents/music/{id}<br/>même Bearer
   PA->>PA: deepidoo_contracts.validate<br/>+ require content:read
   PA->>R: EXISTS auth:access:{jti}
   PA-->>API: MusicContentRead
@@ -251,12 +251,12 @@ sequenceDiagram
   participant R as Redis<br/>blocklist module jti
   participant PA as platform-api
 
-  MOD->>AS: POST /v1/modules/{module_id}/token<br/>client_id + client_secret
+  MOD->>AS: POST /api/v1/modules/{module_id}/token<br/>client_id + client_secret
   AS->>AS: vérifie modules.csv + Casbin scopes module
   AS-->>MOD: module JWT (typ=module, jti, scopes)
 
-  MOD->>PA: GET /v1/contents/... Bearer module_token
-  PA->>AS: POST /v1/auth/validate-module-token
+  MOD->>PA: GET /api/v1/contents/... Bearer module_token
+  PA->>AS: POST /api/v1/auth/validate-module-token
   AS->>R: jti pas révoqué ?
   AS-->>PA: { valid, module_id, scopes }
   PA->>PA: exige scope métier<br/>(ex. content:read)
@@ -266,7 +266,7 @@ sequenceDiagram
 ```text
 User JWT                              Module JWT
 ────────                              ──────────
-Émis : POST /v1/auth/login            Émis : POST /v1/modules/{id}/token
+Émis : POST /api/v1/auth/login            Émis : POST /api/v1/modules/{id}/token
 Claims : sub, organisation_id,        Claims : typ=module, module_id,
          scopes, jti, exp, iss                 scopes, jti (pas d’exp)
 Redis  : allowlist auth:access:       Redis  : blocklist revoked_module_jti

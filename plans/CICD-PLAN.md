@@ -5,6 +5,8 @@ The French version is [CICD-PLAN.fr.md](CICD-PLAN.fr.md).
 
 Inventory date: 9 October 2026. Re-check repository contents before starting a phase that touches a repo not opened in this workspace.
 
+The living standard is [docs/MODULE-SKELETON.md](../docs/MODULE-SKELETON.md). Paragraphs below that still describe `frontend-web/`, a `file:` Deesplay link, or `@deepidoo/deesplay` record that October inventory. They are not the current pin.
+
 ## 1. Purpose
 
 Build one pipeline for every repository in `Deepidoo-s-new-age`:
@@ -20,7 +22,7 @@ Service repositories test and publish. They do not deploy.
 ## 2. Locked decisions
 
 1. **Registry.** An image built from a repository in this organization is `ghcr.io/deepidoo-s-new-age/<service>:<git-sha>`. The workflow uses that repository’s `GITHUB_TOKEN`. A repository that later moves in from `Deepidoo` follows the same rule after the move.
-2. **Workflows.** Shared workflows live in `Deepidoo-s-new-age/ci-workflows`, a repository that contains only those workflows. GitHub requires the files under `.github/workflows/` inside that repository. A caller uses `Deepidoo-s-new-age/ci-workflows/.github/workflows/<file>.yml@<tag>`. The workflows are written for this organization’s layout (`backend/`, `frontend/` or `frontend-web/`, `deepidoo-contracts`, FastAPI, Vue, uv). Callers are repositories in `Deepidoo-s-new-age`. The workflows refuse any other `github.repository_owner`. `Deepidoo-s-new-age/.github` keeps the organization profile, the rules, and this plan.
+2. **Workflows.** Shared workflows live in `Deepidoo-s-new-age/ci-workflows`, a repository that contains only those workflows. GitHub requires the files under `.github/workflows/` inside that repository. A caller uses `Deepidoo-s-new-age/ci-workflows/.github/workflows/<file>.yml@<tag>`. The workflows are written for this organization’s layout (`backend/`, `frontend/`, `deepidoo-contracts`, FastAPI, Vue, uv). `frontend-web/` is not a service folder. Callers are repositories in `Deepidoo-s-new-age`. The workflows refuse any other `github.repository_owner`. `Deepidoo-s-new-age/.github` keeps the organization profile, the rules, and this plan.
 3. **Environments.** `deepidoo-s-new-age/helm-charts` is the only source for preproduction, production, and short-lived environments. That repository does not exist yet. Service repositories do not store a kubeconfig and do not run `kubectl`.
 4. **Same caller for every service.** `auth-service` is not a special deploy pilot. It gets the same thin caller as `platform-api` and future modules.
 5. **One digest moves forward.** Preproduction and production run the digest that was tested. Promotion does not rebuild the image.
@@ -129,13 +131,13 @@ Create the repository `Deepidoo-s-new-age/ci-workflows` and add these files ther
 |---|---|
 | `.github/workflows/python-service.yml` | For a FastAPI service. Default `working_directory` is `backend`. Secret scan with gitleaks 8.30.1 (`--no-git`). Clone `Deepidoo-s-new-age/deepidoo-contracts` at the path recorded in `uv.lock` (today `../../contracts` from `backend/`), using `secrets.contracts_read_token` or the caller `GITHUB_TOKEN`. `astral-sh/setup-uv@v10.2.0` with uv `0.12.23` and Python 3.12. `uv sync --frozen --all-groups`, `ruff check`, `ruff format --check`, `pytest`. Export a requirements file, drop path lines, run `pip-audit`. Pytest receives inert env: `JWT_SECRET=ci-test-secret`, `JWT_ISSUER=deepidoo-auth`, `AUTH_DATABASE_URL`, `WEBAPP_DATABASE_URL`, `REDIS_URL` on localhost. Inputs allow overriding those values and turning the contracts checkout off |
 | `.github/workflows/python-package.yml` | Same checks for a uv package at the repo root. No contracts checkout. Used by `deepidoo-contracts` |
-| `.github/workflows/vue-app.yml` | Default `working_directory` is `frontend-web`. Detect npm, Yarn, or pnpm from the lockfile and install frozen. Run `lint`, `typecheck`, and `test` only when `package.json` defines them. If there is no `typecheck` script and `vue-tsc` is installed, run `vue-tsc --noEmit`. Run `dependency-cruiser` only when a config file exists. `npm audit --audit-level=high` (or the Yarn/pnpm equivalent). `run_build` defaults to false |
+| `.github/workflows/vue-app.yml` | Default `working_directory` is `frontend`. Package manager is npm. Run `lint`, `typecheck`, and `test` only when `package.json` defines them. If there is no `typecheck` script and `vue-tsc` is installed, run `vue-tsc --noEmit`. Run `dependency-cruiser` only when a config file exists. `npm audit --audit-level=high`. `run_build` defaults to false |
 | `.github/workflows/js-package.yml` | Publish one npm package to GitHub Packages on a tag `vX.Y.Z`. The `package.json` name is `@deepidoo-s-new-age/<name>` and its version matches the tag. `working_directory` defaults to `.`; deesplay uses `packages/deesplay`. `install_directory` is the lockfile directory, the repository root for a workspace. Yarn Berry, Yarn classic, npm, or pnpm. `packages: write`. Outputs `name` and `version` |
 | `.github/workflows/image.yml` | Build `ghcr.io/deepidoo-s-new-age/<image_name>:<git-sha>`. Refuse any other image name shape. Do not tag `:latest`. Do not deploy. Default context `backend/Dockerfile`, platform `linux/amd64`. Check out `deepidoo-contracts` into `contracts/` and pass it as the BuildKit context named `contracts`, because current Dockerfiles rewrite the path dependency that way. Input `push` defaults to true. Outputs `image` and `digest`. `packages: write` on this workflow |
 | `.github/workflows/ci.yml` | Runs on `ci-workflows`: gitleaks, then actionlint 1.7.12 |
 | `examples/python-service.yml` | Starter caller: test, then image on `main`, image name left as `your-service` |
 | `examples/python-package.yml` | Starter caller for a uv package |
-| `examples/vue-app.yml` | Starter caller with `working_directory: frontend-web` |
+| `examples/vue-app.yml` | Starter caller. The UI directory default is `frontend` |
 | `examples/js-package.yml` | Starter release caller for deesplay: tag `vX.Y.Z`, `working_directory: packages/deesplay` |
 
 GitHub lists organization workflow templates only from `Deepidoo-s-new-age/.github`. This plan keeps the starter callers in `ci-workflows/examples/`. A new service copies the matching example into its own `.github/workflows/` directory.

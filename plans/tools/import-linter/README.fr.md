@@ -14,7 +14,7 @@ Un handler de route qui importe la session SQLAlchemy et écrit du SQL casse le 
 
 Phase 5, dans `python-service.yml`, une fois qu’une config existe dans le service. Contrats à encoder (par service), par exemple :
 
-- les modules de route n’importent pas la session DB ; les repositories le font.
+- les modules de route n’importent pas les repositories ni le client d’un autre module ; ils appellent les services. Les repositories possèdent le SQL.
 
 Les violations existantes vont dans une baseline pour que le premier jour ne soit pas une réécriture. Les nouvelles violations échouent.
 

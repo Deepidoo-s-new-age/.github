@@ -19,8 +19,7 @@ page gutters).
 ### Scope — applies when
 
 - The repository has a filled **`docs/module.yaml`** (business module), **or**
-- Paths under **`frontend/`**, module **`components/AppShell.vue`** (or
-  `components/layout/AppShell.vue`), module **home/dashboard** views, module
+- Paths under **`frontend/`**, module **`src/layouts/AppShell.vue`**, module **home/dashboard** views, module
   **`assets/theme.css`** / global layout CSS, **DeepiKiosk** `views/*.ejs` +
   `public/deepi.css`.
 
@@ -36,8 +35,8 @@ page gutters).
 
 | Role | Location |
 |------|----------|
-| **Primary reference** | `deepivoice/frontend-web` — `AppShell.vue`, `HomeView.vue`, `assets/theme.css` |
-| **Documented parity** | `deepiflow/frontend-web/docs/deepivoice-layout-parity.md` (Flow ↔ Voice; reuse tokens for other modules) |
+| **Primary reference** | `deepivoice/frontend` — `src/layouts/AppShell.vue`, `src/views/HomeView.vue`, `src/assets/theme.css` |
+| **Documented parity** | `deepiflow/frontend/docs/deepivoice-layout-parity.md` (Flow ↔ Voice; reuse tokens for other modules) |
 | **Non-Vue module** | `deepikiosk` — same semantics in `public/deepi.css` (`.dv-*`), `views/home.ejs`; Cursor rule `no-display-font.mdc` |
 
 When two modules disagree, **DeepiVoice** wins for shell/home structure unless the user
@@ -46,7 +45,7 @@ names an approved product exception in the task.
 ### Stack
 
 - Production client = **`frontend/`**: Vue 3 + TypeScript + Vite + Vuetify + npm + Node 22 +
-  **`@deepidoo/deesplay`** (theme **LIGHT**, `globals.scss`, `Deepi*` primitives).
+  **`@deepidoo-s-new-age/deesplay@1.2.1`** (theme **LIGHT**, `globals.scss`, `setupDeesplay`, `Deepi*` primitives).
 - **Typography**: **Inter only** (`400–700` weights in `index.html`). No Syne or other
   display/geometric fonts in module UI, email, or comments.
 - Do **not** use **`DeepiDashboard`** (Play widget board) for module home/shell — module
@@ -124,9 +123,8 @@ effects unless reference module does.
 
 ### Docker / local dev
 
-Module UI for humans = **`frontend`** (Vue). Do not point compose/README “UI” at
-legacy **`frontend/`** (React) for New Age module work unless the user explicitly maintains
-that stack.
+Module UI for humans = **`frontend/`** (Vue). Do not add a second root named
+**`frontend-web/`**. Compose and Helm for that UI live in `helm-charts`.
 
 ### Product exceptions
 
@@ -138,5 +136,6 @@ Discover, mini-player, immersive routes). **Do not** treat exceptions as a new g
 1. Confirmed repo is a **module** (`docs/module.yaml`), not **Play**.
 2. Shell spacing and sidebar match reference (248px / 1.35rem / 1.5rem).
 3. Home uses **`.stage`** tree; inner pages use **`.hero-head`** + **`.page-stack`**.
-4. **Inter** only; Deesplay LIGHT theme wired.
-5. No new parallel UI library or legacy React shell for production module paths.
+4. **Inter** only; Deesplay LIGHT theme wired through `setupDeesplay`.
+5. Shell file is `src/layouts/AppShell.vue`. Home stage is `src/views/HomeView.vue`.
+6. No second UI root and no parallel UI library for production module paths.
