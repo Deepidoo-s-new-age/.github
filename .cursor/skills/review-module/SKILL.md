@@ -23,7 +23,7 @@ Le barème d'architecture est [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKE
 2. **Chaque groupe API du code** a une entrée YAML (prefix) avec `purpose`, `actors`, `access`, `source`.
 3. **Chaque route UI production** a une entrée avec `purpose`, `actors`, `api_groups`, `source`.
 4. **Honnêteté accès** — pas de scope inventé ; flagger `currently_unprotected` / `mixed_by_endpoint` manquants.
-5. **Downstream** — appels HTTP vers platform-api / auth déclarés.
+5. **Downstream** — appels HTTP vers platform-api, auth-service, scheduler ou un autre module déclarés avec le `/api/v1` de ce service. Un chemin `/v1/...` est bloquant.
 6. **Forbidden** — pas de SQL croisé ni d'import applicatif d'un autre service (spot-check).
 7. **Front** — dossier `frontend/`. Shell dans `src/layouts/AppShell.vue`. `@deepidoo-s-new-age/deesplay@1.2.1`, entry `setupDeesplay`. `@vtmn-play` seulement dans deepipush.
 8. **Squelette** — bloquant hors tableau d'exceptions de MODULE-SKELETON.md. `backend/app` avec couches plurielles, `alembic/` à côté de `app`, hatchling, Ruff `E,F,I,UP,B,SIM`, `route_prefix: /api/v1`, sonde `GET /api/v1/health`, contracts v0.5.0, deepilot v0.2.0, Redis `>=8.0.1`, FastAPI `>=0.141.1`, pytest `>=9`, npm, Node `>=22`, vue `^3.5.42`, vite `^8.4.2`, typescript `~6.0.2`. Service CI pin `ci-v1.0.28`, sans redéfinir `frontend_working_directory`, `frontend_context` ou `telemetry_path`.

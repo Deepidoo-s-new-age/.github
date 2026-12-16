@@ -28,6 +28,7 @@ Appliquer [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md). Ne pas ro
 - Dossiers d'un service : `backend/` et, s'il a une UI, `frontend/`. Pas de `frontend-web/`. Pas de `src/<service>/`.
 - Chaque handler appelle `app/services`. Le service appelle `app/repositories` et, pour un autre module, `app/clients`. Le handler n'appelle ni un repository ni un autre module, y compris quand la donnée est seulement dans son schéma. `GET /api/v1/health` reste dans le handler.
 - `route_prefix: /api/v1`. Sonde `GET /api/v1/health`. Le workflow sonde `/api/v1/health` par défaut.
+- Un appel vers platform-api, auth-service, scheduler ou un autre module utilise le `/api/v1` de ce service. L'URL de base est l'origine seule. Le chemin et la méthode viennent des routes du service appelé. Une lecture catalogue est `GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`. `downstream` dans `docs/module.yaml` porte ce même chemin.
 - `deepidoo-contracts` **v0.5.0**, `deepilot` **v0.2.0**, `@deepidoo-s-new-age/deesplay@1.2.1`. Ces tags sont créés avant de merger un module qui les épingle.
 - Build hatchling. Python `>=3.12`. FastAPI `>=0.141.1`. Alembic `>=1.20` dans `backend/alembic/`. SQLAlchemy `>=2.0.51`. asyncpg `>=0.31.0` si Postgres est async. Redis `>=8.0.1` dès que Redis est une dépendance. uvicorn `>=0.30`. pytest `>=9` et pytest-asyncio `>=0.24`.
 - Ruff `>=0.15`, line-length 100, target `py312`, select `E,F,I,UP,B,SIM`. `B008` est ignoré seulement dans `app/api/**/*.py`. ESLint : la config Deesplay (`eslint.config.ts`), script `lint` une fois qu'il sort à 0.
@@ -175,15 +176,18 @@ explicitement donnée. Ne proposer aucun second système d'identité.
 
 ### 3.3 `platform-api`
 
-- domaines, routes `/v1`, schémas et opérations déjà disponibles ;
+- domaines, routes `/api/v1`, schémas et opérations déjà disponibles ;
 - données core utiles au module ;
 - scopes et modes d'appel requis ;
 - manques éventuels entre le besoin métier et l'API existante.
 
 Toute donnée core existante doit rester propriété de `platform-api` et être
-consommée via HTTP avec un identifiant stable. Si `platform-api` ne fournit pas
-encore l'opération nécessaire, documenter une évolution proposée de
-`platform-api` ; ne pas contourner par SQL ni dupliquer la donnée maîtresse.
+consommée via HTTP avec un identifiant stable. Le client reprend le préfixe
+`/api/v1` publié par platform-api. `PLATFORM_API_BASE_URL` est l'origine.
+Une lecture catalogue est `GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`.
+Si `platform-api` ne fournit pas encore l'opération nécessaire, documenter une
+évolution proposée de `platform-api` ; ne pas contourner par SQL ni dupliquer
+la donnée maîtresse.
 
 ### 3.4 Autre module explicitement cité
 
@@ -191,7 +195,7 @@ Uniquement si le prompt initial nomme un autre module :
 
 1. lire son `docs/module.yaml` ;
 2. vérifier ses APIs et données possédées ;
-3. documenter l'appel HTTP et les identifiants stables nécessaires.
+3. documenter l'appel HTTP sur le `/api/v1` de ce module et les identifiants stables nécessaires.
 
 Si aucun autre module n'est cité, ne pas explorer les modules existants. Une
 dépendance potentielle peut être proposée, clairement marquée « à confirmer ».
@@ -414,6 +418,7 @@ restent la suite optionnelle.
 - [ ] Aucun autre module inspecté sans mention explicite dans le prompt initial.
 - [ ] Données auth attribuées à `auth-service` par défaut.
 - [ ] Données core consommées via `platform-api`, sans duplication maîtresse.
+- [ ] Chaque client vers un autre service New Age préfixe le chemin par `/api/v1`. L'URL de base est l'origine. Le chemin et la méthode sont ceux du service appelé. `downstream` reprend ce chemin.
 - [ ] `module.yaml` conforme au template et honnête sur l'état courant.
 - [ ] `technical-design.md` contient propriété, réutilisation, architecture et plan.
 - [ ] Structure minimale cohérente avec la recommandation validée.
@@ -452,6 +457,7 @@ restent la suite optionnelle.
 - ❌ `sonar: true` sans `sonar-project.properties` à la racine
 - ❌ Dossier `frontend-web/` ou paquet Python `src/<service>/` pour un service
 - ❌ Préfixe autre que `/api/v1`, ou une sonde autre que `GET /api/v1/health`
+- ❌ Appeler platform-api, auth-service, scheduler ou un module sur un chemin `/v1/...`
 - ❌ Couches au singulier (`model`, `schema`, `service`, `repository`) ou Alembic ailleurs que dans `backend/alembic/`
 - ❌ Caller qui redéfinit `frontend_working_directory`, `frontend_context` ou `telemetry_path`
 - ❌ Deesplay en `file:` ou en commit Git, Yarn, ou un second design system hors Vitamin de deepipush

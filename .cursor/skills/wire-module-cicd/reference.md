@@ -187,6 +187,7 @@ If the module is **`design_mode: frontend_only`**, stop before phases 1–4 (bac
 - [ ] `promote_service_id` is set; `sync_companions` only for companion `PAIRS`
 - [ ] Tree matches MODULE-SKELETON.md: plural `backend/app` layers, `alembic/` beside `app`, `frontend/` or no UI. Caller does not set `frontend_working_directory`, `frontend_context`, or `telemetry_path`
 - [ ] `GET /api/v1/health` does not touch the database. Helm probes use that path
+- [ ] Clients call platform-api, auth-service, scheduler, and other modules at `/api/v1/...`. Base URLs are origins. `downstream` uses that path
 - [ ] hatchling, Ruff `E,F,I,UP,B,SIM`, and the skeleton package floors
 - [ ] frontend directory is `frontend`, shell is `src/layouts/AppShell.vue`, entry calls `setupDeesplay`, and the app depends on `@deepidoo-s-new-age/deesplay@1.2.1` (`frontend_clone_deesplay: false`, `frontend_mount_secret: true`)
 - [ ] values use digests, never `:latest`

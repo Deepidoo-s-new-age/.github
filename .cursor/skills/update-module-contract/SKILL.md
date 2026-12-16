@@ -17,6 +17,7 @@ Mettre à jour `{module-repo}/docs/module.yaml` **dans le même changement** qu'
 Détail : [docs/MODULE-SKELETON.md](../../../docs/MODULE-SKELETON.md).
 
 - `route_prefix` vaut `/api/v1`. Un groupe `prefix: /health` décrit `GET /api/v1/health`.
+- Un `downstream` vers platform-api, auth-service, scheduler ou un autre module porte le `/api/v1` de ce service (`platform-api:/api/v1/contents/music`). L'URL de base reste l'origine.
 - L'UI est `frontend/`. Il n'y a pas de `frontend-web/`.
 - `shared_contracts` vaut `deepidoo-contracts`.
 - `design_mode` reste explicite : `null` ou `frontend_only`.

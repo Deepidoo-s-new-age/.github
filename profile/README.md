@@ -38,7 +38,7 @@ Une nouvelle route sans mise à jour de ce YAML n’est pas complète.
 
 - **Émission** des JWT : `auth-service` uniquement.
 - **Validation** JWT utilisateur : `deepidoo-contracts` (même secret, issuer, Redis jti).
-- JWT **module** (M2M) : introspection `POST /v1/auth/validate-module-token`.
+- JWT **module** (M2M) : introspection `POST /api/v1/auth/validate-module-token`.
 - Scopes actuels : `resource:read|write|delete` sur le CRUD plateforme ; `music_ai:read|write` sur Play Music AI.
 
 ## Frontends

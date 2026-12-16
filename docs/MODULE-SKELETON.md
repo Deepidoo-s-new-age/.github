@@ -51,10 +51,11 @@ and it does not call another module. This holds when the handler only
 reads its own schema.
 
 `app/services` calls `app/repositories` for owned rows and `app/clients`
-for another module. A client calls that module's HTTP API. The service
-applies filters from that response, loads its own rows, and returns the
-merged result to the handler. SQL stays in the repository. A handler may
-receive a database session through `Depends` and pass it to the service.
+for another module. A client calls that module's HTTP API under `/api/v1`,
+as in the HTTP section below. The service applies filters from that
+response, loads its own rows, and returns the merged result to the handler.
+SQL stays in the repository. A handler may receive a database session
+through `Depends` and pass it to the service.
 
 `GET /api/v1/health` stays in the handler. It does not read the database.
 
@@ -74,6 +75,20 @@ path.
 
 The architecture check joins `route_prefix` to each `route_groups[].prefix`.
 A group written `prefix: /health` is therefore `/api/v1/health`.
+
+A call from one New Age service to another uses the callee's `route_prefix`.
+platform-api, auth-service, scheduler, and every business module publish
+under `/api/v1`. The configured base URL is the origin only
+(`http://platform-api-backend:8000`, `http://auth-service-backend:8000`).
+The client appends `/api/v1` and the resource path, and it uses the HTTP
+method on that route. Both come from the callee's routers or OpenAPI. A
+catalogue read is `GET {PLATFORM_API_BASE_URL}/api/v1/contents/music`.
+
+`docs/module.yaml` `downstream` lists that same path
+(`platform-api:/api/v1/contents/music`).
+
+Legacy webapp routes (`/oauth`, `/api/v4`) keep their own paths. They are
+not New Age service routes.
 
 ## Pins
 
