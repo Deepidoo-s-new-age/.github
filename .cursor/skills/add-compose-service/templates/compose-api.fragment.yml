@@ -10,7 +10,7 @@
   #   ports:
   #     - "${SHORT_HOST_PORT:-8002}:8000"
   #   environment:
-  #     REDIS_URL: ${REDIS_URL:-redis://redis:6379/14}
+  #     REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
   #     AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8000}
   #     JWT_SECRET: ${JWT_SECRET:-change-me}
   #     JWT_ISSUER: ${JWT_ISSUER:-deepidoo-auth}
